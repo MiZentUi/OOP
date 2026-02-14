@@ -1,0 +1,132 @@
+@startuml
+class accounts.DefaultAccount {
++ void timeMachine(int)
++ String toString()
+}
+
+class clients.LegalClient {
+- List<IndividualClient> owners
++ List<IndividualClient> getOwners()
++ void addOwner(IndividualClient)
++ String toString()
+}
+
+
+class accounts.LoanAccount {
++ {static} double LOAN_RATIO
++ void timeMachine(int)
++ String toString()
+}
+
+
+class assets.Share {
++ double getDayRatio()
++ String toString()
+}
+
+abstract class accounts.Account {
+# int id
+# double balance
+# IAsset asset
++ int getId()
++ double getBalance()
++ void withdraw(double)
++ void deposit(double)
++ {abstract}void timeMachine(int)
++ String toString()
+}
+
+
+class core.Bank {
+- Set<Client> clients
+- Set<Account> accounts
++ void addClient(Client)
++ void addAccount(Account,Client)
++ double bankAssetsAmount()
++ double getIndividualAssetsAmount()
++ double getLegalAssetsAmount()
++ void processTransaction(Transaction)
++ void timeMachine(int)
+}
+
+
+class accounts.DepositAccount {
+- {static} double DEPOSIT_RATIO
++ void timeMachine(int)
++ String toString()
+}
+
+
+class clients.IndividualClient {
+- int payerId
++ int getPayerId()
++ String toString()
+}
+
+
+class assets.Bond {
++ double getDayRatio()
++ String toString()
+}
+
+abstract class clients.Client {
+# String name
+# List<Account> accounts
++ String getName()
++ List<Account> getAccounts()
++ void addAccount(Account)
++ String toString()
+}
+
+
+class Main {
++ {static} void main()
+}
+
+class core.Transaction {
+- Account sourceAccount
+- Account destinationAccount
+- double amount
++ String toString()
++ double amount()
++ Account destinationAccount()
++ Account sourceAccount()
+}
+
+
+class core.BlackBox {
+- {static} List<Record> logs
++ {static} void log(Record)
++ {static} void print()
+}
+
+
+class core.BlackBox$Record {
+- String name
+- String info
++ String name()
++ String info()
+}
+
+
+interface assets.IAsset {
+~ double getDayRatio()
+}
+
+class assets.Currency {
++ double getDayRatio()
++ String toString()
+}
+
+
+
+accounts.Account <|-- accounts.DefaultAccount
+clients.Client <|-- clients.LegalClient
+accounts.Account <|-- accounts.LoanAccount
+assets.IAsset <|.. assets.Share
+accounts.Account <|-- accounts.DepositAccount
+clients.Client <|-- clients.IndividualClient
+assets.IAsset <|.. assets.Bond
+core.BlackBox +.. core.BlackBox$Record
+assets.IAsset <|.. assets.Currency
+@enduml
