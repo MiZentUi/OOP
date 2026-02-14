@@ -1,0 +1,96 @@
+@startuml
+class accounts.DepositAccount {
+- {static} double DEPOSIT_RATIO
+- int id
+- double balance
+- double assetRatio
++ int getId()
++ double getBalance()
++ void withdraw(double)
++ void deposit(double)
++ void timeMachine(int)
++ String toString()
+}
+
+
+class accounts.DefaultAccount {
+- int id
+- double balance
+- double assetRatio
++ int getId()
++ double getBalance()
++ void withdraw(double)
++ void deposit(double)
++ void timeMachine(int)
++ String toString()
+}
+
+
+class assets.Bond {
++ double getDayRatio()
++ String toString()
+}
+
+class clients.Client {
+- String name
+- List<Integer> accountIds
++ String getName()
++ List<Integer> getAccountIds()
++ void addAccountId(int)
++ String toString()
+}
+
+
+class accounts.LoanAccount {
++ {static} double LOAN_RATIO
+- int id
+- double balance
+- double assetRatio
++ int getId()
++ double getBalance()
++ void withdraw(double)
++ void deposit(double)
++ void timeMachine(int)
++ String toString()
+}
+
+
+class assets.Share {
++ double getDayRatio()
++ String toString()
+}
+
+class Main {
++ {static} void main()
+}
+
+class core.BlackBox {
+- {static} List<String> logs
++ {static} void log(String)
++ {static} void print()
+}
+
+
+class assets.Currency {
++ double getDayRatio()
++ String toString()
+}
+
+class core.Bank {
+- Set<String> clientNames
+- Set<Integer> accountIds
++ void addClient(Client)
++ void addAccount(DepositAccount,Client)
++ void addAccount(LoanAccount,Client)
++ void addAccount(DefaultAccount,Client)
++ double defaultAssetsAmount(List<DefaultAccount>)
++ double depositAssetsAmount(List<DepositAccount>)
++ double loanAssetsAmount(List<LoanAccount>)
++ void processTransaction(DefaultAccount,DefaultAccount,double)
++ void timeMachineDefault(List<DefaultAccount>,int)
++ void timeMachineDeposit(List<DepositAccount>,int)
++ void timeMachineLoan(List<LoanAccount>,int)
+}
+
+
+@enduml
