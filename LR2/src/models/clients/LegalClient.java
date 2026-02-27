@@ -1,4 +1,4 @@
-package clients;
+package models.clients;
 
 import core.BlackBox;
 
@@ -18,15 +18,20 @@ public class LegalClient extends Client {
 
     public void addOwner(IndividualClient client) {
         owners.add(client);
-        BlackBox.log(new BlackBox.Record("Add owner to LegalClient", "client: " + client));
+        BlackBox.log(new BlackBox.Record<>("Add owner to LegalClient", "client: " + client));
+    }
+
+    public void addOwner(LegalClient client) {
+        owners.addAll(client.getOwners());
+        BlackBox.log(new BlackBox.Record<>("Add all owners to LegalClient", "client: " + client));
     }
 
     @Override
     public String toString() {
         return "LegalClient{" +
                 "owners=" + owners +
-                ", name='" + name + '\'' +
-                ", accounts=" + accounts +
+                ", key='" + name + '\'' +
+                ", models.accounts=" + accounts +
                 '}';
     }
 }

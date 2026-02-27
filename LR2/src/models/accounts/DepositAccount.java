@@ -1,11 +1,11 @@
-package accounts;
+package models.accounts;
 
-import assets.IAsset;
+import models.assets.Asset;
 
 public class DepositAccount extends Account {
     private static final double DEPOSIT_RATIO = 0.0437 / 365;
 
-    public DepositAccount(IAsset asset, double balance) {
+    public DepositAccount(Asset asset, double balance) {
         super(asset, balance);
     }
 

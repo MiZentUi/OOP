@@ -1,14 +1,11 @@
-package core;
+package models;
 
-import accounts.Account;
-import org.jetbrains.annotations.NotNull;
-
-public record Transaction(Account sourceAccount, Account destinationAccount, double amount) {
+public record Transaction<T>(T source, T destination, double amount) {
     @Override
-    public @NotNull String toString() {
+    public String toString() {
         return "Transaction{" +
-                "sourceAccount=" + sourceAccount +
-                ", destinationAccount=" + destinationAccount +
+                "source=" + source +
+                ", destination=" + destination +
                 ", amount=" + amount +
                 '}';
     }

@@ -1,6 +1,6 @@
-package clients;
+package models.clients;
 
-import accounts.Account;
+import models.accounts.Account;
 
 import java.util.List;
 
@@ -25,8 +25,8 @@ public class IndividualClient extends Client {
     public String toString() {
         return "IndividualClient{" +
                 "payerId=" + payerId +
-                ", name='" + name + '\'' +
-                ", accounts=" + accounts +
+                ", key='" + name + '\'' +
+                ", models.accounts=" + accounts +
                 '}';
     }
 }

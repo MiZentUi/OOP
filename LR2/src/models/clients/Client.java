@@ -1,6 +1,6 @@
-package clients;
+package models.clients;
 
-import accounts.Account;
+import models.accounts.Account;
 import core.BlackBox;
 
 import java.util.ArrayList;
@@ -13,13 +13,13 @@ public abstract class Client {
     public Client(String name) {
         this.name = name;
         accounts = new ArrayList<>();
-        BlackBox.log(new BlackBox.Record("Create client", "name: " + name));
+        BlackBox.log(new BlackBox.Record<>("Create client", "key: " + name));
     }
 
     public Client(String name, List<Account> accounts) {
         this.name = name;
         this.accounts = accounts;
-        BlackBox.log(new BlackBox.Record("Create client", "name: " + name + ", accounts: " + accounts));
+        BlackBox.log(new BlackBox.Record<>("Create client", "key: " + name + ", models.accounts: " + accounts));
     }
 
     public String getName() {
@@ -32,14 +32,14 @@ public abstract class Client {
 
     public void addAccount(Account account) {
         accounts.add(account);
-        BlackBox.log(new BlackBox.Record("Add account to client", "account: " + account));
+        BlackBox.log(new BlackBox.Record<>("Add account to client", "account: " + account));
     }
 
     @Override
     public String toString() {
         return "Client{" +
-                "name='" + name + '\'' +
-                ", accounts=" + accounts +
+                "key='" + name + '\'' +
+                ", models.accounts=" + accounts +
                 '}';
     }
 }

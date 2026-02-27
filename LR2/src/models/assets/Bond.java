@@ -1,6 +1,6 @@
-package assets;
+package models.assets;
 
-public class Bond implements IAsset {
+public class Bond implements Asset {
     @Override
     public double getDayRatio() {
         return 0.148 / 365;

@@ -1,0 +1,171 @@
+@startuml
+class models.accounts.DepositAccount {
+- {static} double DEPOSIT_RATIO
++ void timeMachine(int)
++ String toString()
+}
+
+
+abstract class models.clients.Client {
+# String name
+# List<Account> accounts
++ String getName()
++ List<Account> getAccounts()
++ void addAccount(Account)
++ String toString()
+}
+
+
+class core.NotificationService {
+- List<String> notifications
++ List<String> getNotifications()
++ void notify(Transaction<Account>,CommissionCalculator)
+}
+
+
+class models.Employee {
+- String name
+- String jobTitle
+- double balance
++ String getName()
++ String getJobTitle()
++ double getBalance()
++ void paySalaries(double)
++ String toString()
+}
+
+
+class core.CommissionCalculator {
+- {static} double PERCENT
++ double getCommission(double)
+}
+
+
+class core.Bank {
+- Set<Client> clients
+- Set<Account> accounts
+- double balance
+- CommissionCalculator commissionCalculator
+- JobDepartment jobDepartment
+- NotificationService notificationService
++ double getBalance()
++ void hire(List<Employee>)
++ void addClient(Client)
++ void addAccount(Account,Client)
++ double bankAssetsAmount()
++ double getIndividualAssetsAmount()
++ double getLegalAssetsAmount()
++ void processTransaction(Transaction<Account>)
++ void timeMachine(int)
+}
+
+
+class models.accounts.DefaultAccount {
++ void timeMachine(int)
++ String toString()
+}
+
+class core.JobDepartment {
+- List<Employee> employees
++ List<Employee> getEmployees()
++ void hire(List<Employee>)
++ void paySalariesByJobTitle(double)
+}
+
+
+interface models.assets.IAsset {
+~ double getDayRatio()
+}
+
+class models.assets.Share {
++ double getDayRatio()
++ String toString()
+}
+
+class models.assets.Currency {
++ double getDayRatio()
++ String toString()
+}
+
+class models.clients.IndividualClient {
+- int payerId
++ int getPayerId()
++ String toString()
+}
+
+
+abstract class models.accounts.Account {
+# int id
+# double balance
+# IAsset asset
+- List<String> notifications
++ int getId()
++ double getBalance()
++ List<String> getNotifications()
++ void withdraw(double)
++ void deposit(double)
++ void notify(String)
++ {abstract}void timeMachine(int)
++ String toString()
+}
+
+
+class models.accounts.LoanAccount {
++ {static} double LOAN_RATIO
++ void timeMachine(int)
++ String toString()
+}
+
+
+class core.BlackBox {
+- {static} List<Record<?,?>> logs
++ {static} void log(Record<?,?>)
++ {static} void print()
+}
+
+
+class core.BlackBox$Record {
+- K key
+- V value
++ K key()
++ V value()
+}
+
+
+class models.assets.Bond {
++ double getDayRatio()
++ String toString()
+}
+
+class models.Transaction {
+- T source
+- T destination
+- double amount
++ String toString()
++ T destination()
++ double amount()
++ T source()
+}
+
+
+class models.clients.LegalClient {
+- List<IndividualClient> owners
++ List<IndividualClient> getOwners()
++ void addOwner(IndividualClient)
++ void addOwner(LegalClient)
++ String toString()
+}
+
+
+
+
+models.accounts.Account <|-- models.accounts.DepositAccount
+models.accounts.Account <|-- models.accounts.DefaultAccount
+models.assets.IAsset <|.. models.assets.Share
+models.assets.IAsset <|.. models.assets.Currency
+models.clients.Client <|-- models.clients.IndividualClient
+models.accounts.Account <|-- models.accounts.LoanAccount
+core.BlackBox +.. core.BlackBox$Record
+models.assets.IAsset <|.. models.assets.Bond
+models.clients.Client <|-- models.clients.LegalClient
+@enduml

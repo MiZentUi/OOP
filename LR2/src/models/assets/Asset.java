@@ -1,6 +1,6 @@
-package assets;
+package models.assets;
 
-public interface IAsset {
+public interface Asset {
     // emulates API call for getting coefficient
     double getDayRatio();
 }

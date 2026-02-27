@@ -1,15 +1,10 @@
-package accounts;
+package models.accounts;
 
-import assets.IAsset;
+import models.assets.Asset;
 
 public class DefaultAccount extends Account {
-    public DefaultAccount(IAsset asset, double balance) {
+    public DefaultAccount(Asset asset, double balance) {
         super(asset, balance);
-    }
-
-    @Override
-    public void timeMachine(int days) {
-        balance *= Math.pow(1 + asset.getDayRatio(), days);
     }
 
     @Override

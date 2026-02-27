@@ -1,6 +1,6 @@
-package assets;
+package models.assets;
 
-public class Share implements IAsset {
+public class Share implements Asset {
     @Override
     public double getDayRatio() {
         return 0.0215;

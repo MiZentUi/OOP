@@ -1,11 +1,11 @@
-package accounts;
+package models.accounts;
 
-import assets.IAsset;
+import models.assets.Asset;
 
 public class LoanAccount extends Account {
     public static final double LOAN_RATIO = 0.18 / 365;
 
-    public LoanAccount(IAsset asset, double balance) {
+    public LoanAccount(Asset asset, double balance) {
         super(asset, balance);
     }
 
