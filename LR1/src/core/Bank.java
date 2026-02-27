@@ -1,75 +1,47 @@
 package core;
 
-import accounts.DefaultAccount;
-import accounts.DepositAccount;
-import accounts.LoanAccount;
-import clients.Client;
-import org.jetbrains.annotations.NotNull;
+import models.Account;
+import models.Client;
 
-import java.util.HashSet;
 import java.util.List;
-import java.util.Set;
 
 public class Bank {
-    private final Set<String> clientNames;
-    private final Set<Integer> accountIds;
+    private int clientsCount;
+    private int accountsCount;
+    private double balance;
 
     {
-        clientNames = new HashSet<>();
-        accountIds = new HashSet<>();
+        clientsCount = 0;
+        accountsCount = 0;
+        balance = 0;
     }
 
     public void addClient(Client client) {
-        clientNames.add(client.getName());
-        accountIds.addAll(client.getAccountIds());
-        BlackBox.log("[Add client to bank] | client: " + client);
+        clientsCount++;
+        accountsCount += client.getAccountsCount();
+        BlackBox.log("[Add client to bank] | client: " + client + " clientsCount: " + clientsCount);
     }
 
-    public void addAccount(DepositAccount account, @NotNull Client client) {
-        client.addAccountId(account.getId());
-        accountIds.add(account.getId());
-        BlackBox.log("[Add account to bank] | account: " + account);
+    public void addAccount(Account account, Client client) {
+        client.addAccount(account.getId());
+        accountsCount++;
+        BlackBox.log("[Add account to bank] | account: " + account + " accountsCount: " + accountsCount);
     }
 
-    public void addAccount(LoanAccount account, @NotNull Client client) {
-        client.addAccountId(account.getId());
-        accountIds.add(account.getId());
-        BlackBox.log("[Add account to bank] | account: " + account);
+    public double assetsAmount(List<Account> accounts) {
+        return accounts.stream().mapToDouble(Account::getBalance).sum() + balance;
     }
 
-    public void addAccount(DefaultAccount account, @NotNull Client client) {
-        client.addAccountId(account.getId());
-        accountIds.add(account.getId());
-        BlackBox.log("[Add account to bank] | account: " + account);
-    }
-
-    public double defaultAssetsAmount(List<DefaultAccount> accounts) {
-        return accounts.stream().filter(a -> accountIds.contains(a.getId())).mapToDouble(DefaultAccount::getBalance).sum();
-    }
-
-    public double depositAssetsAmount(List<DepositAccount> accounts) {
-        return accounts.stream().filter(a -> accountIds.contains(a.getId())).mapToDouble(DepositAccount::getBalance).sum();
-    }
-
-    public double loanAssetsAmount(List<LoanAccount> accounts) {
-        return accounts.stream().filter(a -> accountIds.contains(a.getId())).mapToDouble(LoanAccount::getBalance).sum();
-    }
-
-    public void processTransaction(DefaultAccount sourceAccount, DefaultAccount destinationAccount, double amount) {
-        BlackBox.log("[Process transaction] | source: " + sourceAccount + "destination: " + destinationAccount + " amount: " + amount);
-        sourceAccount.withdraw(amount);
+    public void processTransaction(Account sourceAccount, Account destinationAccount, double amount, NotificationService notificationService) {
+        BlackBox.log("[Process transaction] | source: " + sourceAccount + " destination: " + destinationAccount + " amount: " + amount);
+        var commission = CommissionCalculator.getCommission(amount);
+        sourceAccount.withdraw(amount + commission);
+        balance += commission;
         destinationAccount.deposit(amount);
+        notificationService.notify(sourceAccount, destinationAccount, amount);
     }
 
-    public void timeMachineDefault(List<DefaultAccount> accounts, int days) {
-        accounts.forEach(a -> a.timeMachine(days));
-    }
-
-    public void timeMachineDeposit(List<DepositAccount> accounts, int days) {
-        accounts.forEach(a -> a.timeMachine(days));
-    }
-
-    public void timeMachineLoan(List<LoanAccount> accounts, int days) {
+    public void timeMachine(List<Account> accounts, int days) {
         accounts.forEach(a -> a.timeMachine(days));
     }
 }

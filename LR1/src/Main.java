@@ -1,50 +1,48 @@
-import accounts.DefaultAccount;
-import accounts.DepositAccount;
-import accounts.LoanAccount;
-import assets.Bond;
-import assets.Currency;
-import assets.Share;
-import clients.Client;
+import core.JobDepartment;
+import core.NotificationService;
+import models.*;
 import core.Bank;
 import core.BlackBox;
 
-void main() {
-    var bank = new Bank();
+import java.util.List;
 
-    var firstClient = new Client("John");
-    var secondClient = new Client("Mike");
-    var thirdClient = new Client("Mike");
+public class Main {
+    void main() {
+        var bank = new Bank();
+        var jobDepartment = new JobDepartment("Jobs");
+        var notificationService = new NotificationService();
 
-    bank.addClient(firstClient);
-    bank.addClient(secondClient);
+        var firstEmployee = new Employee("Pinkman", "Chief of money laundering");
+        var secondEmployee = new Employee("Walter", "Chief meth cook");
+        var employees = List.of(firstEmployee, secondEmployee);
 
-    var defaultAccount = new DefaultAccount(1, new Currency().getDayRatio(), 1000);
-    var defaultAccount2 = new DefaultAccount(2, new Currency().getDayRatio(), 1000);
-    var loanAccount = new LoanAccount(3, new Share().getDayRatio(), 5000);
-    var depositAccount = new DepositAccount(4, new Bond().getDayRatio(), 5000);
+        jobDepartment.hire(employees);
+        jobDepartment.paySalariesByJobTitle(employees, 10000);
 
-    bank.addAccount(defaultAccount, firstClient);
-    bank.addAccount(defaultAccount2, secondClient);
-    bank.addAccount(loanAccount, secondClient);
-    bank.addAccount(depositAccount, thirdClient);
+        BlackBox.log("[Employees] | " + jobDepartment.getEmployeesCount());
 
-    BlackBox.log("[Default assets amount] | " + String.format("%.2f", bank.defaultAssetsAmount(List.of(defaultAccount))));
-    BlackBox.log("[Loan assets amount] | " + String.format("%.2f", bank.loanAssetsAmount(List.of(loanAccount))));
-    BlackBox.log("[Deposit assets amount] | " + String.format("%.2f", bank.depositAssetsAmount(List.of(depositAccount))));
+        var firstClient = new Client("Saul");
+        var secondClient = new Client("Mike");
 
-    bank.timeMachineDefault(List.of(defaultAccount), 365);
-    bank.timeMachineLoan(List.of(loanAccount), 365);
-    bank.timeMachineDeposit(List.of(depositAccount), 365);
+        bank.addClient(firstClient);
+        bank.addClient(secondClient);
 
-    bank.processTransaction(defaultAccount, defaultAccount, 500);
+        var first_account = new Account(1, new Currency().getDayRatio(), 1000);
+        var second_account = new Account(2, new Currency().getDayRatio(), 1000);
 
-    bank.timeMachineDefault(List.of(defaultAccount), 365);
-    bank.timeMachineLoan(List.of(loanAccount), 365);
-    bank.timeMachineDeposit(List.of(depositAccount), 365);
+        bank.addAccount(first_account, firstClient);
+        bank.addAccount(second_account, secondClient);
 
-    BlackBox.log("[Default assets amount] | " + String.format("%.2f", bank.defaultAssetsAmount(List.of(defaultAccount))));
-    BlackBox.log("[Loan assets amount] | " + String.format("%.2f", bank.loanAssetsAmount(List.of(loanAccount))));
-    BlackBox.log("[Deposit assets amount] | " + String.format("%.2f", bank.depositAssetsAmount(List.of(depositAccount))));
+        BlackBox.log("[Assets amount] | " + String.format("%.2f", bank.assetsAmount(List.of(first_account))));
 
-    BlackBox.print();
+        bank.timeMachine(List.of(first_account), 365);
+        bank.processTransaction(first_account, first_account, 500, notificationService);
+        bank.timeMachine(List.of(first_account), 365);
+
+        BlackBox.log("[Assets amount] | " + String.format("%.2f", bank.assetsAmount(List.of(first_account))));
+
+        notificationService.getNotifications().forEach(n -> BlackBox.log("[Notification] | " + n));
+
+        BlackBox.print();
+    }
 }

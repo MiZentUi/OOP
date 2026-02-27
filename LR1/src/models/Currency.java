@@ -1,12 +1,12 @@
-package assets;
+package models;
 
-public class Share {
+public class Currency {
     public double getDayRatio() {
-        return 0.0215;
+        return 0.01 / 365;
     }
 
     @Override
     public String toString() {
-        return "Share";
+        return "Currency";
     }
 }

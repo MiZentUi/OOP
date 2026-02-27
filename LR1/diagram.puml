@@ -1,67 +1,72 @@
 @startuml
-class accounts.DepositAccount {
-- {static} double DEPOSIT_RATIO
-- int id
-- double balance
-- double assetRatio
-+ int getId()
-+ double getBalance()
-+ void withdraw(double)
-+ void deposit(double)
-+ void timeMachine(int)
-+ String toString()
-}
-
-
-class accounts.DefaultAccount {
-- int id
-- double balance
-- double assetRatio
-+ int getId()
-+ double getBalance()
-+ void withdraw(double)
-+ void deposit(double)
-+ void timeMachine(int)
-+ String toString()
-}
-
-
-class assets.Bond {
-+ double getDayRatio()
-+ String toString()
-}
-
-class clients.Client {
+class models.Client {
 - String name
-- List<Integer> accountIds
+- int accountsCount
 + String getName()
-+ List<Integer> getAccountIds()
-+ void addAccountId(int)
++ int getAccountsCount()
++ void addAccount(int)
 + String toString()
 }
 
 
-class accounts.LoanAccount {
-+ {static} double LOAN_RATIO
+class core.NotificationService {
+- List<String> notifications
++ List<String> getNotifications()
++ void notify(Account,Account,double)
+}
+
+
+class core.JobDepartment {
+- String name
+- int employeesCount
+- int vacancyCount
++ String getName()
++ int getEmployeesCount()
++ int getVacancyCount()
++ void addVacancy()
++ void hire(List<Employee>)
++ void paySalariesByJobTitle(List<Employee>,double)
+}
+
+
+class models.Employee {
+- String name
+- String jobTitle
+- double balance
++ String getName()
++ String getJobTitle()
++ double getBalance()
++ void paySalaries(double)
++ String toString()
+}
+
+
+class core.CommissionCalculator {
+- {static} double PERCENT
++ {static} double getCommission(double)
+}
+
+
+class models.Account {
+- {static} double RATIO
 - int id
 - double balance
 - double assetRatio
+- List<String> notifications
 + int getId()
 + double getBalance()
++ List<String> getNotifications()
 + void withdraw(double)
 + void deposit(double)
++ void notify(String)
 + void timeMachine(int)
 + String toString()
 }
 
 
-class assets.Share {
+class models.Currency {
 + double getDayRatio()
 + String toString()
-}
-
-class Main {
-+ {static} void main()
 }
 
 class core.BlackBox {
@@ -71,25 +76,23 @@ class core.BlackBox {
 }
 
 
-class assets.Currency {
-+ double getDayRatio()
-+ String toString()
+class models.Vacancy {
+- String name
+- double salary
++ String getName()
++ double getSalary()
 }
 
+
 class core.Bank {
-- Set<String> clientNames
-- Set<Integer> accountIds
+- int clientsCount
+- int accountsCount
+- double balance
 + void addClient(Client)
-+ void addAccount(DepositAccount,Client)
-+ void addAccount(LoanAccount,Client)
-+ void addAccount(DefaultAccount,Client)
-+ double defaultAssetsAmount(List<DefaultAccount>)
-+ double depositAssetsAmount(List<DepositAccount>)
-+ double loanAssetsAmount(List<LoanAccount>)
-+ void processTransaction(DefaultAccount,DefaultAccount,double)
-+ void timeMachineDefault(List<DefaultAccount>,int)
-+ void timeMachineDeposit(List<DepositAccount>,int)
-+ void timeMachineLoan(List<LoanAccount>,int)
++ void addAccount(Account,Client)
++ double assetsAmount(List<Account>)
++ void processTransaction(Account,Account,double,NotificationService)
++ void timeMachine(List<Account>,int)
 }
 
 
