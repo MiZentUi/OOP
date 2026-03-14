@@ -1,0 +1,183 @@
+@startuml
+class model.transport.TransportInfo {
+- TransportType type
+- String name
+- double overheads
+- double speed
++ double overheads()
++ TransportType type()
++ double speed()
++ String name()
+}
+
+
+class util.factory.transport.WaterTransportFactory {
+- TransportInfo transportInfo
++ Transport createTransport()
+}
+
+
+interface model.transport.Transport {
+~ String getType()
+~ String getName()
+~ double getOverheads()
+~ double getSpeed()
+}
+
+class model.transport.WaterTransport {
+- String name
+- double overheads
+- double speed
++ String getName()
++ double getOverheads()
++ double getSpeed()
++ String getType()
+}
+
+
+class util.factory.CargoFactory {
++ {static} Cargo createCargo(CargoInfo)
+}
+
+class model.transport.LandTransport {
+- String name
+- double overheads
+- double speed
++ String getName()
++ double getOverheads()
++ double getSpeed()
++ String getType()
+}
+
+
+class util.reader.CsvReader {
+- {static} CsvReader instance
+- List<TransportInfo> transport
+- List<CargoInfo> cargos
++ {static} CsvReader getInstance()
++ List<TransportInfo> getTransportInfo()
++ List<CargoInfo> getCargosInfo()
++ void read(String)
++ void clear()
+}
+
+
+class model.cargo.Cargo {
+- String name
+- double weight
+- double cost
++ String getName()
++ void setName(String)
++ double getWeight()
++ void setWeight(double)
++ double getCost()
++ void setCost(double)
++ {static} CargoBuilder builder()
+}
+
+
+class model.cargo.Cargo$CargoBuilder {
+- Cargo result
++ CargoBuilder reset()
++ CargoBuilder name(String)
++ CargoBuilder weight(double)
++ CargoBuilder cost(double)
++ Cargo build()
+}
+
+
+interface util.reader.Reader {
+~ void read(String)
+~ List<TransportInfo> getTransportInfo()
+~ List<CargoInfo> getCargosInfo()
+}
+
+class util.service.OrderService {
+- String file
+- Reader reader
+- ClientService clientService
++ void process()
+}
+
+
+class util.service.ClientService {
+- Scanner scanner
+- void printTransport(List<TransportInfo>)
++ TransportInfo getTransport(List<TransportInfo>)
++ double getDistance()
++ int getCargoCount(CargoInfo)
++ void printResult(Order)
+}
+
+
+class model.transport.AirTransport {
+- String name
+- double overheads
+- double speed
++ String getName()
++ double getOverheads()
++ double getSpeed()
++ String getType()
+}
+
+
+interface util.factory.transport.TransportFactory {
+~ Transport createTransport()
+}
+
+enum model.transport.TransportType {
++  AIR
++  LAND
++  WATER
+- String name
++ String getName()
++ {static} TransportType fromName(String)
+}
+
+
+class util.factory.transport.LandTransportFactory {
+- TransportInfo transportInfo
++ Transport createTransport()
+}
+
+
+class util.factory.transport.AirTransportFactory {
+- TransportInfo transportInfo
++ Transport createTransport()
+}
+
+
+class App {
++ {static} void main(String[])
+}
+
+class model.Order {
+- Transport transport
+- double distance
+- Map<Cargo,Integer> cargos
++ double getCost()
++ double getDuration()
+}
+
+
+class model.cargo.CargoInfo {
+- String name
+- double weight
+- double cost
++ double cost()
++ String name()
++ double weight()
+}
+
+
+
+
+util.factory.transport.TransportFactory <|.. util.factory.transport.WaterTransportFactory
+model.transport.Transport <|.. model.transport.WaterTransport
+model.transport.Transport <|.. model.transport.LandTransport
+util.reader.Reader <|.. util.reader.CsvReader
+model.cargo.Cargo +.. model.cargo.Cargo$CargoBuilder
+model.transport.Transport <|.. model.transport.AirTransport
+util.factory.transport.TransportFactory <|.. util.factory.transport.LandTransportFactory
+util.factory.transport.TransportFactory <|.. util.factory.transport.AirTransportFactory
+@enduml
