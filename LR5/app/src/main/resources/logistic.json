@@ -1,0 +1,56 @@
+{
+    "cargo": [
+        {
+            "name": "Электроника",
+            "weight": 1.5,
+            "cost": 50
+        },
+        {
+            "name": "Одежда",
+            "weight": 0.8,
+            "cost": 20
+        },
+        {
+            "name": "Оборудование",
+            "weight": 120,
+            "cost": 15
+        },
+        {
+            "name": "Скоропортящиеся продукты",
+            "weight": 10,
+            "cost": 100
+        }
+    ],
+    "transport": [
+        {
+            "name": "Грузовик",
+            "type": "Земля",
+            "overheads": 15,
+            "speed": 80
+        },
+        {
+            "name": "Поезд",
+            "type": "Земля",
+            "overheads": 5,
+            "speed": 60
+        },
+        {
+            "name": "Танкер",
+            "type": "Вода",
+            "overheads": 2,
+            "speed": 35
+        },
+        {
+            "name": "Самолет",
+            "type": "Воздух",
+            "overheads": 150,
+            "speed": 850
+        },
+        {
+            "name": "Вертолет",
+            "type": "Воздух",
+            "overheads": 200,
+            "speed": 250
+        }
+    ]
+}
