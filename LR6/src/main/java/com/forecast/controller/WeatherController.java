@@ -9,7 +9,7 @@ import org.springframework.web.bind.annotation.RequestMapping;
 import org.springframework.web.bind.annotation.RequestParam;
 import org.springframework.web.bind.annotation.RestController;
 
-import com.forecast.service.CurrentWeatherService;
+import com.forecast.service.WeatherService;
 import com.forecast.dto.StatusResponse;
 import com.forecast.dto.SuccessResponse;
 import com.forecast.model.CurrentWeather;
@@ -26,7 +26,7 @@ import lombok.RequiredArgsConstructor;
 @RequiredArgsConstructor
 @Tag(name = "weather", description = "Weather API")
 public class WeatherController {
-    private final CurrentWeatherService service;
+    private final WeatherService service;
 
     @GetMapping("/weather")
     @Operation(summary = "Get Current Weather", description = "Returns current weather for given coordinates")

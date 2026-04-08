@@ -11,7 +11,7 @@ import lombok.RequiredArgsConstructor;
 
 @Service
 @RequiredArgsConstructor
-public class CurrentWeatherService {
+public class WeatherService {
     private final WeatherDataClient client;
 
     public CurrentWeather getCurrentWeather(BigDecimal lat, BigDecimal lon) {
