@@ -1,0 +1,84 @@
+package com.forecast;
+
+import static org.junit.jupiter.api.Assertions.assertEquals;
+import static org.junit.jupiter.api.Assertions.assertThrows;
+import static org.mockito.Mockito.mock;
+import static org.mockito.Mockito.when;
+
+import java.math.BigDecimal;
+import java.net.URI;
+import java.util.function.Function;
+
+import org.junit.jupiter.api.BeforeEach;
+import org.junit.jupiter.api.Test;
+import org.mockito.Mockito;
+import org.springframework.beans.factory.annotation.Autowired;
+import org.springframework.boot.test.context.SpringBootTest;
+import org.springframework.http.HttpStatus;
+import org.springframework.http.ResponseEntity;
+import org.springframework.test.context.bean.override.mockito.MockitoBean;
+import org.springframework.web.client.RestClient;
+import org.springframework.web.util.UriBuilder;
+
+import com.forecast.client.OpenWeatherClient;
+
+@SpringBootTest
+public class OpenWeatherClientTests {
+
+    @MockitoBean
+    private RestClient restClient;
+
+    @Autowired
+    private OpenWeatherClient client;
+
+    private RestClient.ResponseSpec response = mock(RestClient.ResponseSpec.class);
+
+    @BeforeEach
+    @SuppressWarnings({ "unchecked" })
+    void restClientInit() {
+        var request = mock(RestClient.RequestHeadersUriSpec.class);
+
+        when(restClient.get()).thenReturn(request);
+        when(request.uri(Mockito.<Function<UriBuilder, URI>>any())).thenReturn(request);
+        when(request.retrieve()).thenReturn(response);
+    }
+
+    @Test
+    void getCurrentWeather_validInput_returnTemp() throws Exception {
+        var body = "{\"main\": {\"temp\": 15}}";
+        var temp = new BigDecimal(15);
+        var lat = new BigDecimal(53);
+        var lon = new BigDecimal(27);
+
+        when(response.toEntity(String.class))
+                .thenReturn(new ResponseEntity<>(body, HttpStatus.OK));
+
+        assertEquals(temp, client.getCurrentWeather(lat, lon));
+    }
+
+    @Test
+    void getCurrentWeather_wrongBody_throwsException() throws Exception {
+        var body = "{\"main\": {}}";
+        var lat = new BigDecimal(53);
+        var lon = new BigDecimal(27);
+
+        when(response.toEntity(String.class))
+                .thenReturn(new ResponseEntity<>(body, HttpStatus.OK));
+
+        var exception = assertThrows(Exception.class, () -> client.getCurrentWeather(lat, lon));
+        assertEquals(exception.getMessage(), "failed to decode response: missing temperature data");
+    }
+
+    @Test
+    void getCurrentWeather_emptyBody_throwsException() throws Exception {
+        var body = "";
+        var lat = new BigDecimal(53);
+        var lon = new BigDecimal(27);
+
+        when(response.toEntity(String.class))
+                .thenReturn(new ResponseEntity<>(body, HttpStatus.OK));
+
+        var exception = assertThrows(Exception.class, () -> client.getCurrentWeather(lat, lon));
+        assertEquals(exception.getMessage(), "failed to decode response: missing temperature data");
+    }
+}
