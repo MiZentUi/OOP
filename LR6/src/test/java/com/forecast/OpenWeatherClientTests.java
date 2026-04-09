@@ -79,6 +79,30 @@ public class OpenWeatherClientTests {
                 .thenReturn(new ResponseEntity<>(body, HttpStatus.OK));
 
         var exception = assertThrows(Exception.class, () -> client.getCurrentWeather(lat, lon));
-        assertEquals(exception.getMessage(), "failed to decode response: missing temperature data");
+        assertEquals(exception.getMessage(), "failed to decode response: missing json in body");
+    }
+
+    @Test
+    void getCurrentWeather_nullCoordinates_throwsException() throws Exception {
+        var body = "{\"main\": {\"temp\": 15}}";
+
+        when(response.toEntity(String.class))
+                .thenReturn(new ResponseEntity<>(body, HttpStatus.OK));
+
+        var exception = assertThrows(Exception.class, () -> client.getCurrentWeather(null, null));
+        assertEquals(exception.getMessage(), "coordinates must be not null");
+    }
+
+    @Test
+    void getCurrentWeather_latitudeOverflow_throwsException() throws Exception {
+        var body = "{\"main\": {\"temp\": 15}}";
+        var lat = new BigDecimal(1000);
+        var lon = new BigDecimal(27);
+
+        when(response.toEntity(String.class))
+                .thenReturn(new ResponseEntity<>(body, HttpStatus.OK));
+
+        var exception = assertThrows(Exception.class, () -> client.getCurrentWeather(lat, lon));
+        assertEquals(exception.getMessage(), "coordinates must be in bounds (lat: -90..90, lon: -180..180)");
     }
 }

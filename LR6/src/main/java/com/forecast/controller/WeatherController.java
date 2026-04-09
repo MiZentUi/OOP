@@ -36,8 +36,8 @@ public class WeatherController {
             @ApiResponse(responseCode = "500", description = "Internal Server Error")
     })
     public ResponseEntity<?> getCurrentWeather(
-            @Parameter(description = "Latitude", required = true, example = "18.300231990440125") @RequestParam String lat,
-            @Parameter(description = "Longitude", required = true, example = "-64.8251590359234") @RequestParam String lon) {
+            @Parameter(description = "Latitude", required = true, example = "53.9006") @RequestParam String lat,
+            @Parameter(description = "Longitude", required = true, example = "27.5590") @RequestParam String lon) {
 
         try {
             BigDecimal latDecimal = new BigDecimal(lat);
