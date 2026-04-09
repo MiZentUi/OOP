@@ -25,7 +25,7 @@ import com.forecast.client.GoogleWeatherClient;
 @SpringBootTest
 public class GoogleWeatherClientTests {
 
-    @MockitoBean
+    @MockitoBean(name = "googleWeatherRestClient")
     private RestClient restClient;
 
     @Autowired

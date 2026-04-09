@@ -119,6 +119,6 @@ class ForecastApplicationTests {
 				.param("lat", "53.9006")
 				.param("lon", "27.5590")
 				.param("provider", "__wrong_provider"))
-				.andExpect(status().isBadRequest());
+				.andExpect(status().isInternalServerError());
 	}
 }

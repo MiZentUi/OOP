@@ -25,7 +25,7 @@ import com.forecast.client.OpenWeatherClient;
 @SpringBootTest
 public class OpenWeatherClientTests {
 
-    @MockitoBean
+    @MockitoBean(name = "openWeatherRestClient")
     private RestClient restClient;
 
     @Autowired
