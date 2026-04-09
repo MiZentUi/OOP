@@ -30,20 +30,23 @@ public class WeatherServiceTests {
         var temp = new BigDecimal(15);
         var lat = new BigDecimal(53);
         var lon = new BigDecimal(27);
+        var provider = "openweather";
 
         when(client.getCurrentWeather(any(BigDecimal.class), any(BigDecimal.class)))
                 .thenReturn(temp);
 
-        assertEquals(temp, service.getCurrentWeather(lat, lon).getTemperature());
+        assertEquals(temp, service.getCurrentWeather(lat, lon, provider).getTemperature());
         verify(client, times(1)).getCurrentWeather(any(), any());
     }
 
     @Test
     void getCurrentWeather_nullCoordinates_returnNullCurrentWeather() throws Exception {
+        var provider = "openweather";
+
         when(client.getCurrentWeather(any(BigDecimal.class), any(BigDecimal.class)))
                 .thenReturn(null);
 
-        assertEquals(null, service.getCurrentWeather(null, null).getTemperature());
+        assertEquals(null, service.getCurrentWeather(null, null, provider).getTemperature());
         verify(client, times(1)).getCurrentWeather(any(), any());
     }
 
@@ -51,11 +54,35 @@ public class WeatherServiceTests {
     void getCurrentWeather_latitudeOverflow_returnNullCurrentWeather() throws Exception {
         var lat = new BigDecimal(1000);
         var lon = new BigDecimal(27);
+        var provider = "openweather";
 
         when(client.getCurrentWeather(any(BigDecimal.class), any(BigDecimal.class)))
                 .thenThrow(new RuntimeException());
 
-        assertEquals(null, service.getCurrentWeather(lat, lon));
+        assertEquals(null, service.getCurrentWeather(lat, lon, provider));
         verify(client, times(1)).getCurrentWeather(any(), any());
+    }
+
+    @Test
+    void getCurrentWeather_wrongProvider_returnNullCurrentWeather() throws Exception {
+        var lat = new BigDecimal(1000);
+        var lon = new BigDecimal(27);
+        var provider = "__wrong_provider";
+
+        when(client.getCurrentWeather(any(BigDecimal.class), any(BigDecimal.class)))
+                .thenThrow(new RuntimeException());
+
+        assertEquals(null, service.getCurrentWeather(lat, lon, provider));
+    }
+
+    @Test
+    void getCurrentWeather_nullProvider_returnNullCurrentWeather() throws Exception {
+        var lat = new BigDecimal(1000);
+        var lon = new BigDecimal(27);
+
+        when(client.getCurrentWeather(any(BigDecimal.class), any(BigDecimal.class)))
+                .thenThrow(new RuntimeException());
+
+        assertEquals(null, service.getCurrentWeather(lat, lon, null));
     }
 }

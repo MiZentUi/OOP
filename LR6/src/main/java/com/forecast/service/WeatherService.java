@@ -14,7 +14,7 @@ import lombok.RequiredArgsConstructor;
 public class WeatherService {
     private final WeatherDataClient client;
 
-    public CurrentWeather getCurrentWeather(BigDecimal lat, BigDecimal lon) {
+    public CurrentWeather getCurrentWeather(BigDecimal lat, BigDecimal lon, String providerName) {
         try {
             BigDecimal temperature = client.getCurrentWeather(lat, lon);
             return new CurrentWeather(temperature);
