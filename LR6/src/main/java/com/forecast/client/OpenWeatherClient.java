@@ -20,7 +20,21 @@ public class OpenWeatherClient implements WeatherDataClient {
     private final RestClient restClient;
 
     @Override
+    public String getProviderName() {
+        return "openweather";
+    }
+
+    @Override
     public BigDecimal getCurrentWeather(BigDecimal lat, BigDecimal lon) throws Exception {
+        if (lat == null || lon == null) {
+            throw new Exception("coordinates must be not null");
+        }
+
+        if (lat.compareTo(new BigDecimal(-90)) < 0 || lat.compareTo(new BigDecimal(90)) > 0 ||
+                lon.compareTo(new BigDecimal(-180)) < 0 || lon.compareTo(new BigDecimal(180)) > 0) {
+            throw new Exception("coordinates must be in bounds (lat: -90..90, lon: -180..180)");
+        }
+
         var response = restClient.get()
                 .uri(uriBuilder -> uriBuilder
                         .queryParam("appid", "{apiKey}")
@@ -33,6 +47,10 @@ public class OpenWeatherClient implements WeatherDataClient {
 
         if (response.getStatusCode() != HttpStatus.OK) {
             throw new Exception("openweather returned bad status: " + response.getStatusCode());
+        }
+
+        if (response.getBody().isEmpty()) {
+            throw new Exception("failed to decode response: missing json in body");
         }
 
         ObjectMapper mapper = new ObjectMapper();

@@ -37,13 +37,14 @@ public class WeatherController {
     })
     public ResponseEntity<?> getCurrentWeather(
             @Parameter(description = "Latitude", required = true, example = "53.9006") @RequestParam String lat,
-            @Parameter(description = "Longitude", required = true, example = "27.5590") @RequestParam String lon) {
+            @Parameter(description = "Longitude", required = true, example = "27.5590") @RequestParam String lon,
+            @Parameter(description = "Weather provider", required = true, example = "openweather") @RequestParam String provider) {
 
         try {
             BigDecimal latDecimal = new BigDecimal(lat);
             BigDecimal lonDecimal = new BigDecimal(lon);
 
-            CurrentWeather result = service.getCurrentWeather(latDecimal, lonDecimal);
+            CurrentWeather result = service.getCurrentWeather(latDecimal, lonDecimal, provider);
 
             if (result == null) {
                 return ResponseEntity.status(HttpStatus.INTERNAL_SERVER_ERROR)
