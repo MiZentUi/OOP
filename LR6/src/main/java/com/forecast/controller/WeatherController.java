@@ -18,6 +18,8 @@ import com.forecast.model.LocationTemperature;
 
 import io.swagger.v3.oas.annotations.Operation;
 import io.swagger.v3.oas.annotations.Parameter;
+import io.swagger.v3.oas.annotations.media.Content;
+import io.swagger.v3.oas.annotations.media.Schema;
 import io.swagger.v3.oas.annotations.responses.ApiResponse;
 import io.swagger.v3.oas.annotations.responses.ApiResponses;
 import io.swagger.v3.oas.annotations.tags.Tag;
@@ -33,9 +35,9 @@ public class WeatherController {
     @GetMapping("/weather")
     @Operation(summary = "Get Current Weather", description = "Returns current weather for given coordinates")
     @ApiResponses(value = {
-            @ApiResponse(responseCode = "200", description = "Success"),
+            @ApiResponse(responseCode = "200", description = "Success", content = @Content(schema = @Schema(implementation = SuccessResponse.class))),
             @ApiResponse(responseCode = "400", description = "Bad Request"),
-            @ApiResponse(responseCode = "500", description = "Internal Server Error")
+            @ApiResponse(responseCode = "500", description = "Internal Server Error", content = @Content(schema = @Schema(implementation = StatusResponse.class)))
     })
     public ResponseEntity<?> getCurrentWeather(
             @Parameter(description = "Latitude", required = true, example = "53.9006") @RequestParam List<BigDecimal> lat,
@@ -71,9 +73,9 @@ public class WeatherController {
     @GetMapping("/forecast")
     @Operation(summary = "Get Forecast", description = "Returns forecast for given coordinates")
     @ApiResponses(value = {
-            @ApiResponse(responseCode = "200", description = "Success"),
+            @ApiResponse(responseCode = "200", description = "Success", content = @Content(schema = @Schema(implementation = SuccessResponse.class))),
             @ApiResponse(responseCode = "400", description = "Bad Request"),
-            @ApiResponse(responseCode = "500", description = "Internal Server Error")
+            @ApiResponse(responseCode = "500", description = "Internal Server Error", content = @Content(schema = @Schema(implementation = StatusResponse.class)))
     })
     public ResponseEntity<?> getForecast(
             @Parameter(description = "Latitude", required = true, example = "53.9006") @RequestParam BigDecimal lat,
@@ -83,6 +85,72 @@ public class WeatherController {
 
         try {
             var result = service.getForecast(lat, lon, days, provider);
+
+            if (result == null) {
+                return ResponseEntity.status(HttpStatus.INTERNAL_SERVER_ERROR)
+                        .body(new StatusResponse(500, "Failed to get weather data"));
+            }
+
+            return ResponseEntity.ok(new SuccessResponse<>(200, "Success", result));
+        } catch (NumberFormatException e) {
+            return ResponseEntity.status(HttpStatus.BAD_REQUEST)
+                    .body(new StatusResponse(400, "invalid coordinates"));
+        } catch (Exception e) {
+            return ResponseEntity.status(HttpStatus.INTERNAL_SERVER_ERROR)
+                    .body(new StatusResponse(500, e.getMessage()));
+        }
+    }
+
+    @GetMapping("/weather/city")
+    @Operation(summary = "Get Current Weather", description = "Returns current weather for given city")
+    @ApiResponses(value = {
+            @ApiResponse(responseCode = "200", description = "Success", content = @Content(schema = @Schema(implementation = SuccessResponse.class))),
+            @ApiResponse(responseCode = "400", description = "Bad Request"),
+            @ApiResponse(responseCode = "500", description = "Internal Server Error", content = @Content(schema = @Schema(implementation = StatusResponse.class)))
+    })
+    public ResponseEntity<?> getCurrentWeatherByCity(
+            @Parameter(description = "City", required = true, example = "Minsk") @RequestParam List<String> city,
+            @Parameter(description = "Weather provider", required = true, example = "openweather") @RequestParam String provider) {
+
+        try {
+            if (city.size() == 1) {
+                CurrentWeather result = service.getCurrentWeatherByCity(city.get(0), provider);
+                if (result == null) {
+                    return ResponseEntity.status(HttpStatus.INTERNAL_SERVER_ERROR)
+                            .body(new StatusResponse(500, "Failed to get weather data"));
+                }
+                return ResponseEntity.ok(new SuccessResponse<>(200, "Success", result));
+            } else {
+                List<LocationTemperature> result = service.getTemperatureListByCity(city, provider);
+                if (result == null) {
+                    return ResponseEntity.status(HttpStatus.INTERNAL_SERVER_ERROR)
+                            .body(new StatusResponse(500, "Failed to get weather data"));
+                }
+                return ResponseEntity.ok(new SuccessResponse<>(200, "Success", result));
+            }
+        } catch (NumberFormatException e) {
+            return ResponseEntity.status(HttpStatus.BAD_REQUEST)
+                    .body(new StatusResponse(400, "invalid coordinates"));
+        } catch (Exception e) {
+            return ResponseEntity.status(HttpStatus.INTERNAL_SERVER_ERROR)
+                    .body(new StatusResponse(500, e.getMessage()));
+        }
+    }
+
+    @GetMapping("/forecast/city")
+    @Operation(summary = "Get Forecast", description = "Returns forecast for given city")
+    @ApiResponses(value = {
+            @ApiResponse(responseCode = "200", description = "Success", content = @Content(schema = @Schema(implementation = SuccessResponse.class))),
+            @ApiResponse(responseCode = "400", description = "Bad Request"),
+            @ApiResponse(responseCode = "500", description = "Internal Server Error", content = @Content(schema = @Schema(implementation = StatusResponse.class)))
+    })
+    public ResponseEntity<?> getForecast(
+            @Parameter(description = "City", required = true, example = "Minsk") @RequestParam String city,
+            @Parameter(description = "Days count", required = true, example = "2") @RequestParam int days,
+            @Parameter(description = "Weather provider", required = true, example = "openweather") @RequestParam String provider) {
+
+        try {
+            var result = service.getForecastByCity(city, days, provider);
 
             if (result == null) {
                 return ResponseEntity.status(HttpStatus.INTERNAL_SERVER_ERROR)
