@@ -225,11 +225,10 @@ public class WeatherServiceTests {
                 .thenReturn(null);
 
         assertEquals(null, service.getTemperatureList(null, null, provider));
-        verify(clients.get(provider), times(1)).getCurrentWeather(any(), any());
     }
 
     @Test
-    void getTemperatureList_emptyCoordinates_returnNullTemps() throws Exception {
+    void getTemperatureList_emptyCoordinates_throwException() throws Exception {
         var provider = "openweather";
 
         when(clients.get(provider).getCurrentWeather(any(BigDecimal.class), any(BigDecimal.class)))

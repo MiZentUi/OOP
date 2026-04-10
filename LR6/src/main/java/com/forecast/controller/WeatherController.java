@@ -1,6 +1,7 @@
 package com.forecast.controller;
 
 import java.math.BigDecimal;
+import java.util.List;
 
 import org.springframework.http.HttpStatus;
 import org.springframework.http.ResponseEntity;
@@ -13,6 +14,7 @@ import com.forecast.service.WeatherService;
 import com.forecast.dto.StatusResponse;
 import com.forecast.dto.SuccessResponse;
 import com.forecast.model.CurrentWeather;
+import com.forecast.model.LocationTemperature;
 
 import io.swagger.v3.oas.annotations.Operation;
 import io.swagger.v3.oas.annotations.Parameter;
@@ -36,22 +38,27 @@ public class WeatherController {
             @ApiResponse(responseCode = "500", description = "Internal Server Error")
     })
     public ResponseEntity<?> getCurrentWeather(
-            @Parameter(description = "Latitude", required = true, example = "53.9006") @RequestParam String lat,
-            @Parameter(description = "Longitude", required = true, example = "27.5590") @RequestParam String lon,
+            @Parameter(description = "Latitude", required = true, example = "53.9006") @RequestParam List<BigDecimal> lat,
+            @Parameter(description = "Longitude", required = true, example = "27.5590") @RequestParam List<BigDecimal> lon,
             @Parameter(description = "Weather provider", required = true, example = "openweather") @RequestParam String provider) {
 
         try {
-            BigDecimal latDecimal = new BigDecimal(lat);
-            BigDecimal lonDecimal = new BigDecimal(lon);
-
-            CurrentWeather result = service.getCurrentWeather(latDecimal, lonDecimal, provider);
-
-            if (result == null) {
-                return ResponseEntity.status(HttpStatus.INTERNAL_SERVER_ERROR)
-                        .body(new StatusResponse(500, "Failed to get weather data"));
+            var size = Math.min(lat.size(), lon.size());
+            if (size == 1) {
+                CurrentWeather result = service.getCurrentWeather(lat.get(0), lon.get(0), provider);
+                if (result == null) {
+                    return ResponseEntity.status(HttpStatus.INTERNAL_SERVER_ERROR)
+                            .body(new StatusResponse(500, "Failed to get weather data"));
+                }
+                return ResponseEntity.ok(new SuccessResponse<>(200, "Success", result));
+            } else {
+                List<LocationTemperature> result = service.getTemperatureList(lat, lon, provider);
+                if (result == null) {
+                    return ResponseEntity.status(HttpStatus.INTERNAL_SERVER_ERROR)
+                            .body(new StatusResponse(500, "Failed to get weather data"));
+                }
+                return ResponseEntity.ok(new SuccessResponse<>(200, "Success", result));
             }
-
-            return ResponseEntity.ok(new SuccessResponse<>(200, "Success", result));
         } catch (NumberFormatException e) {
             return ResponseEntity.status(HttpStatus.BAD_REQUEST)
                     .body(new StatusResponse(400, "invalid coordinates"));
@@ -69,16 +76,13 @@ public class WeatherController {
             @ApiResponse(responseCode = "500", description = "Internal Server Error")
     })
     public ResponseEntity<?> getForecast(
-            @Parameter(description = "Latitude", required = true, example = "53.9006") @RequestParam String lat,
-            @Parameter(description = "Longitude", required = true, example = "27.5590") @RequestParam String lon,
+            @Parameter(description = "Latitude", required = true, example = "53.9006") @RequestParam BigDecimal lat,
+            @Parameter(description = "Longitude", required = true, example = "27.5590") @RequestParam BigDecimal lon,
             @Parameter(description = "Days count", required = true, example = "2") @RequestParam int days,
             @Parameter(description = "Weather provider", required = true, example = "openweather") @RequestParam String provider) {
 
         try {
-            BigDecimal latDecimal = new BigDecimal(lat);
-            BigDecimal lonDecimal = new BigDecimal(lon);
-
-            var result = service.getForecast(latDecimal, lonDecimal, days, provider);
+            var result = service.getForecast(lat, lon, days, provider);
 
             if (result == null) {
                 return ResponseEntity.status(HttpStatus.INTERNAL_SERVER_ERROR)
