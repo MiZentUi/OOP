@@ -277,4 +277,85 @@ public class WeatherServiceTests {
         assertEquals(null, service.getTemperatureList(List.of(lat), List.of(lon), null));
     }
 
+    @Test
+    void getCurrentWeatherByCity_validInput_returnCurrentWeather() throws Exception {
+        var cities = Map.of(
+                "Minsk", new BigDecimal(15),
+                "London", new BigDecimal(10),
+                "Tokyo", new BigDecimal(12),
+                "Shanghai", new BigDecimal(8),
+                "Warsaw", new BigDecimal(11));
+        var provider = "openweather";
+
+        for (var city : cities.entrySet()) {
+            when(clients.get(provider).getCurrentWeather(any(BigDecimal.class), any(BigDecimal.class)))
+                    .thenReturn(city.getValue());
+
+            assertEquals(city.getValue(), service.getCurrentWeatherByCity(city.getKey(), provider));
+        }
+        verify(clients.get(provider), times(5)).getCurrentWeather(any(), any());
+    }
+
+    @Test
+    void getCurrentWeatherByCity_wrongCity_throwException() throws Exception {
+        var provider = "openweather";
+
+        when(clients.get(provider).getCurrentWeather(any(BigDecimal.class), any(BigDecimal.class)))
+                .thenReturn(new BigDecimal(15));
+
+        var exception = assertThrows(Exception.class, () -> service.getCurrentWeatherByCity("Kobrin", provider));
+        assertEquals("city not supported", exception.getMessage());
+    }
+
+    @Test
+    void getForecastByCity_validInput_returnCurrentWeather() throws Exception {
+        var cities = Map.of(
+                "Minsk", new Forecast(LocalDateTime.of(2026, 4, 10, 12, 0), 10, 15, 10, 50),
+                "London", new Forecast(LocalDateTime.of(2026, 4, 11, 12, 0), 11, 16, 11, 51),
+                "Tokyo", new Forecast(LocalDateTime.of(2026, 4, 12, 12, 0), 12, 12, 12, 52),
+                "Shanghai", new Forecast(LocalDateTime.of(2026, 4, 13, 12, 0), 14, 14, 14, 54),
+                "Warsaw", new Forecast(LocalDateTime.of(2026, 4, 14, 12, 0), 15, 15, 15, 55));
+        var provider = "openweather";
+
+        for (var city : cities.entrySet()) {
+            when(clients.get(provider).getForecast(any(BigDecimal.class), any(BigDecimal.class), anyInt()))
+                    .thenReturn(List.of(city.getValue()));
+
+            assertEquals(city.getValue(), service.getForecastByCity(city.getKey(), 1, provider));
+        }
+        verify(clients.get(provider), times(5)).getCurrentWeather(any(), any());
+    }
+
+    @Test
+    void getTemperatureListByCity_wrongCity_throwException() throws Exception {
+        var provider = "openweather";
+
+        when(clients.get(provider).getForecast(any(BigDecimal.class), any(BigDecimal.class), anyInt()))
+                .thenReturn(List.of(new Forecast(LocalDateTime.of(2026, 4, 10, 12, 0), 10, 15, 10, 50)));
+
+        var exception = assertThrows(Exception.class, () -> service.getForecastByCity("Kobrin", 1, provider));
+        assertEquals("city not supported", exception.getMessage());
+    }
+
+    @Test
+    void getTemperatureListByCity_validInput_returnTemps() throws Exception {
+        var provider = "openweather";
+
+        var temp1 = new BigDecimal(15);
+        var city1 = "Minsk";
+
+        var temp2 = new BigDecimal(10);
+        var city2 = "Tokyo";
+
+        when(clients.get(provider).getCurrentWeather(any(BigDecimal.class), any(BigDecimal.class)))
+                .thenReturn(temp1).thenReturn(temp2);
+
+        var temps = service.getTemperatureListByCity(List.of(city1, city2), provider);
+
+        assertEquals(2, temps.size());
+        assertEquals(temp1, temps.get(0).getTemp());
+        assertEquals(temp2, temps.get(1).getTemp());
+
+        verify(clients.get(provider), times(2)).getCurrentWeather(any(), any());
+    }
 }

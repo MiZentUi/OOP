@@ -306,4 +306,74 @@ class ForecastApplicationTests {
 				.param("provider", "__wrong_provider"))
 				.andExpect(status().isInternalServerError());
 	}
+
+	@Test
+	void weatherCity_openWeatherValid_success() throws Exception {
+		mockMvc.perform(get("/api/v1/weather/city")
+				.param("city", "Minsk")
+				.param("provider", "openweather"))
+				.andExpect(status().isOk())
+				.andExpect(jsonPath("$.code").value(200))
+				.andExpect(jsonPath("$.message").value("Success"))
+				.andExpect(jsonPath("$.data.temperature").exists());
+	}
+
+	@Test
+	void weatherCity_googleWeatherValid_success() throws Exception {
+		mockMvc.perform(get("/api/v1/weather/city")
+				.param("city", "Minsk")
+				.param("provider", "google"))
+				.andExpect(status().isOk())
+				.andExpect(jsonPath("$.code").value(200))
+				.andExpect(jsonPath("$.message").value("Success"))
+				.andExpect(jsonPath("$.data.temperature").exists());
+	}
+
+	@Test
+	void weatherCity_openWeatherValidMultiple_success() throws Exception {
+		mockMvc.perform(get("/api/v1/weather/city")
+				.param("city", "Minsk")
+				.param("city", "Tokyo")
+				.param("provider", "openweather"))
+				.andExpect(status().isOk())
+				.andExpect(jsonPath("$.code").value(200))
+				.andExpect(jsonPath("$.message").value("Success"))
+				.andExpect(jsonPath("$.data").isArray());
+	}
+
+	@Test
+	void weatherCity_googleWeatherValidMultiple_success() throws Exception {
+		mockMvc.perform(get("/api/v1/weather/city")
+				.param("city", "Minsk")
+				.param("city", "Tokyo")
+				.param("provider", "google"))
+				.andExpect(status().isOk())
+				.andExpect(jsonPath("$.code").value(200))
+				.andExpect(jsonPath("$.message").value("Success"))
+				.andExpect(jsonPath("$.data").isArray());
+	}
+
+	@Test
+	void forecastCity_openWeatherValid_success() throws Exception {
+		mockMvc.perform(get("/api/v1/forecast/city")
+				.param("city", "Minsk")
+				.param("days", "2")
+				.param("provider", "openweather"))
+				.andExpect(status().isOk())
+				.andExpect(jsonPath("$.code").value(200))
+				.andExpect(jsonPath("$.message").value("Success"))
+				.andExpect(jsonPath("$.data").exists());
+	}
+
+	@Test
+	void forecastCity_googleWeatherValid_success() throws Exception {
+		mockMvc.perform(get("/api/v1/forecast")
+				.param("city", "Tokyo")
+				.param("days", "2")
+				.param("provider", "google"))
+				.andExpect(status().isOk())
+				.andExpect(jsonPath("$.code").value(200))
+				.andExpect(jsonPath("$.message").value("Success"))
+				.andExpect(jsonPath("$.data").exists());
+	}
 }
