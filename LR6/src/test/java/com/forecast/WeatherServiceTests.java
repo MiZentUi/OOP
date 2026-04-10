@@ -2,11 +2,10 @@ package com.forecast;
 
 import static org.junit.jupiter.api.Assertions.assertEquals;
 import static org.junit.jupiter.api.Assertions.assertNull;
+import static org.junit.jupiter.api.Assertions.assertThrows;
 import static org.mockito.ArgumentMatchers.any;
 import static org.mockito.ArgumentMatchers.anyInt;
 import static org.mockito.ArgumentMatchers.isNull;
-import static org.mockito.Mockito.doReturn;
-import static org.mockito.Mockito.doThrow;
 import static org.mockito.Mockito.mock;
 import static org.mockito.Mockito.times;
 import static org.mockito.Mockito.verify;
@@ -17,7 +16,6 @@ import java.time.LocalDateTime;
 import java.util.List;
 import java.util.Map;
 
-import org.hamcrest.number.BigDecimalCloseTo;
 import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.Test;
 import org.springframework.beans.factory.annotation.Autowired;
@@ -189,4 +187,95 @@ public class WeatherServiceTests {
 
         assertEquals(null, service.getForecast(lat, lon, 0, null));
     }
+
+    @Test
+    void getTemperatureList_validInput_returnTemps() throws Exception {
+        var provider = "openweather";
+
+        var temp1 = new BigDecimal(15);
+        var lat1 = new BigDecimal(53);
+        var lon1 = new BigDecimal(27);
+
+        var temp2 = new BigDecimal(15);
+        var lat2 = new BigDecimal(50);
+        var lon2 = new BigDecimal(50);
+
+        when(clients.get(provider).getCurrentWeather(any(BigDecimal.class), any(BigDecimal.class)))
+                .thenReturn(temp1).thenReturn(temp2);
+
+        var temps = service.getTemperatureList(List.of(lat1, lat2), List.of(lon1, lon2), provider);
+
+        assertEquals(2, temps.size());
+        assertEquals(temp1, temps.get(0).getTemp());
+        assertEquals(lat1, temps.get(0).getLat());
+        assertEquals(lon1, temps.get(0).getLon());
+
+        assertEquals(temp2, temps.get(1).getTemp());
+        assertEquals(lat2, temps.get(1).getLat());
+        assertEquals(lon2, temps.get(1).getLon());
+
+        verify(clients.get(provider), times(2)).getCurrentWeather(any(), any());
+    }
+
+    @Test
+    void getTemperatureList_nullCoordinates_returnNullTemps() throws Exception {
+        var provider = "openweather";
+
+        when(clients.get(provider).getCurrentWeather(any(BigDecimal.class), any(BigDecimal.class)))
+                .thenReturn(null);
+
+        assertEquals(null, service.getTemperatureList(null, null, provider));
+        verify(clients.get(provider), times(1)).getCurrentWeather(any(), any());
+    }
+
+    @Test
+    void getTemperatureList_emptyCoordinates_returnNullTemps() throws Exception {
+        var provider = "openweather";
+
+        when(clients.get(provider).getCurrentWeather(any(BigDecimal.class), any(BigDecimal.class)))
+                .thenReturn(null);
+
+        var exception = assertThrows(Exception.class, () -> service.getTemperatureList(List.of(), List.of(), provider));
+        assertEquals("coordinates list required at least one location", exception.getMessage());
+    }
+
+    @Test
+    void getTemperatureList_latitudeOverflow_returnNullTemps() throws Exception {
+        var lat = new BigDecimal(1000);
+        var lon = new BigDecimal(27);
+        var provider = "openweather";
+
+        when(clients.get(provider).getCurrentWeather(any(BigDecimal.class), any(BigDecimal.class)))
+                .thenThrow(new RuntimeException());
+
+        assertEquals(null, service.getTemperatureList(List.of(lat), List.of(lon), provider));
+        verify(clients.get(provider), times(1)).getCurrentWeather(any(), any());
+    }
+
+    @Test
+    void getTemperatureList_wrongProvider_returnNullTemps() throws Exception {
+        var lat = new BigDecimal(1000);
+        var lon = new BigDecimal(27);
+        var provider = "__wrong_provider";
+
+        if (clients.keySet().contains(provider)) {
+            when(clients.get(provider).getCurrentWeather(any(BigDecimal.class), any(BigDecimal.class)))
+                    .thenThrow(new RuntimeException());
+        }
+
+        assertEquals(null, service.getTemperatureList(List.of(lat), List.of(lon), provider));
+    }
+
+    @Test
+    void getTemperatureList_nullProvider_returnNullTemps() throws Exception {
+        var lat = new BigDecimal(1000);
+        var lon = new BigDecimal(27);
+        var provider = "openweather";
+
+        when(clients.get(provider).getCurrentWeather(any(BigDecimal.class), any(BigDecimal.class)))
+                .thenThrow(new RuntimeException());
+
+        assertEquals(null, service.getTemperatureList(List.of(lat), List.of(lon), null));
+    }
+
 }

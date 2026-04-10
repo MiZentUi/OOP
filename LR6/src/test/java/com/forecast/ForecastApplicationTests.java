@@ -42,6 +42,34 @@ class ForecastApplicationTests {
 	}
 
 	@Test
+	void weather_openWeatherValidMultiple_success() throws Exception {
+		mockMvc.perform(get("/api/v1/weather")
+				.param("lat", "53.9006")
+				.param("lat", "54.9006")
+				.param("lon", "27.5590")
+				.param("lon", "28.5590")
+				.param("provider", "openweather"))
+				.andExpect(status().isOk())
+				.andExpect(jsonPath("$.code").value(200))
+				.andExpect(jsonPath("$.message").value("Success"))
+				.andExpect(jsonPath("$.data").isArray());
+	}
+
+	@Test
+	void weather_googleWeatherValidMultiple_success() throws Exception {
+		mockMvc.perform(get("/api/v1/weather")
+				.param("lat", "53.9006")
+				.param("lat", "54.9006")
+				.param("lon", "27.5590")
+				.param("lon", "28.5590")
+				.param("provider", "google"))
+				.andExpect(status().isOk())
+				.andExpect(jsonPath("$.code").value(200))
+				.andExpect(jsonPath("$.message").value("Success"))
+				.andExpect(jsonPath("$.data").isArray());
+	}
+
+	@Test
 	void weather_withoutLatitude_badRequest() throws Exception {
 		mockMvc.perform(get("/api/v1/weather")
 				.param("lon", "27.5590")

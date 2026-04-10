@@ -8,6 +8,7 @@ import static org.mockito.Mockito.when;
 import java.math.BigDecimal;
 import java.net.URI;
 import java.time.LocalDate;
+import java.util.List;
 import java.util.function.Function;
 
 import org.junit.jupiter.api.BeforeEach;
@@ -216,7 +217,7 @@ public class GoogleWeatherClientTests {
                 .thenReturn(new ResponseEntity<>("", HttpStatus.OK));
 
         var exception = assertThrows(Exception.class, () -> client.getForecast(lat, lon, 2));
-        assertEquals(exception.getMessage(), "failed to decode response: missing json in body");
+        assertEquals("failed to decode response: missing json in body", exception.getMessage());
     }
 
     @Test
@@ -225,7 +226,7 @@ public class GoogleWeatherClientTests {
                 .thenReturn(new ResponseEntity<>(validForecastBody, HttpStatus.OK));
 
         var exception = assertThrows(Exception.class, () -> client.getForecast(null, null, 2));
-        assertEquals(exception.getMessage(), "coordinates must be not null");
+        assertEquals("coordinates must be not null", exception.getMessage());
     }
 
     @Test
@@ -249,6 +250,6 @@ public class GoogleWeatherClientTests {
                 .thenReturn(new ResponseEntity<>(validForecastBody, HttpStatus.OK));
 
         var exception = assertThrows(Exception.class, () -> client.getForecast(lat, lon, 0));
-        assertEquals(exception.getMessage(), "days value must be positive");
+        assertEquals("days value must be positive", exception.getMessage());
     }
 }
