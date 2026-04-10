@@ -18,29 +18,31 @@ class ForecastApplicationTests {
 	private MockMvc mockMvc;
 
 	@Test
-	void weatherController_openWeatherValid_success() throws Exception {
+	void weather_openWeatherValid_success() throws Exception {
 		mockMvc.perform(get("/api/v1/weather")
 				.param("lat", "53.9006")
 				.param("lon", "27.5590")
 				.param("provider", "openweather"))
 				.andExpect(status().isOk())
 				.andExpect(jsonPath("$.code").value(200))
-				.andExpect(jsonPath("$.message").value("Success"));
+				.andExpect(jsonPath("$.message").value("Success"))
+				.andExpect(jsonPath("$.data.temperature").exists());
 	}
 
 	@Test
-	void weatherController_googleWeatherValid_success() throws Exception {
+	void weather_googleWeatherValid_success() throws Exception {
 		mockMvc.perform(get("/api/v1/weather")
 				.param("lat", "53.9006")
 				.param("lon", "27.5590")
 				.param("provider", "google"))
 				.andExpect(status().isOk())
 				.andExpect(jsonPath("$.code").value(200))
-				.andExpect(jsonPath("$.message").value("Success"));
+				.andExpect(jsonPath("$.message").value("Success"))
+				.andExpect(jsonPath("$.data.temperature").exists());
 	}
 
 	@Test
-	void weatherController_withoutLatitude_badRequest() throws Exception {
+	void weather_withoutLatitude_badRequest() throws Exception {
 		mockMvc.perform(get("/api/v1/weather")
 				.param("lon", "27.5590")
 				.param("provider", "openweather"))
@@ -53,7 +55,7 @@ class ForecastApplicationTests {
 	}
 
 	@Test
-	void weatherController_latitudeWrongType_badRequest() throws Exception {
+	void weather_latitudeWrongType_badRequest() throws Exception {
 		mockMvc.perform(get("/api/v1/weather")
 				.param("lat", "test")
 				.param("lon", "27.5590")
@@ -68,7 +70,7 @@ class ForecastApplicationTests {
 	}
 
 	@Test
-	void weatherController_latitudePosOverflow_internalServerError() throws Exception {
+	void weather_latitudePosOverflow_internalServerError() throws Exception {
 		mockMvc.perform(get("/api/v1/weather")
 				.param("lat", "1000")
 				.param("lon", "27.5590")
@@ -87,7 +89,7 @@ class ForecastApplicationTests {
 	}
 
 	@Test
-	void weatherController_latitudeNegOverflow_internalServerError() throws Exception {
+	void weather_latitudeNegOverflow_internalServerError() throws Exception {
 		mockMvc.perform(get("/api/v1/weather")
 				.param("lat", "-1000")
 				.param("lon", "27.5590")
@@ -106,7 +108,7 @@ class ForecastApplicationTests {
 	}
 
 	@Test
-	void weatherController_withoutProvider_badRequest() throws Exception {
+	void weather_withoutProvider_badRequest() throws Exception {
 		mockMvc.perform(get("/api/v1/weather")
 				.param("lat", "53.9006")
 				.param("lon", "27.5590"))
@@ -114,10 +116,169 @@ class ForecastApplicationTests {
 	}
 
 	@Test
-	void weatherController_wrongProvider_badRequest() throws Exception {
+	void weather_wrongProvider_badRequest() throws Exception {
 		mockMvc.perform(get("/api/v1/weather")
 				.param("lat", "53.9006")
 				.param("lon", "27.5590")
+				.param("provider", "__wrong_provider"))
+				.andExpect(status().isInternalServerError());
+	}
+
+	@Test
+	void forecast_openWeatherValid_success() throws Exception {
+		mockMvc.perform(get("/api/v1/forecast")
+				.param("lat", "53.9006")
+				.param("lon", "27.5590")
+				.param("days", "2")
+				.param("provider", "openweather"))
+				.andExpect(status().isOk())
+				.andExpect(jsonPath("$.code").value(200))
+				.andExpect(jsonPath("$.message").value("Success"))
+				.andExpect(jsonPath("$.data").exists());
+	}
+
+	@Test
+	void forecast_googleWeatherValid_success() throws Exception {
+		mockMvc.perform(get("/api/v1/forecast")
+				.param("lat", "53.9006")
+				.param("lon", "27.5590")
+				.param("days", "2")
+				.param("provider", "google"))
+				.andExpect(status().isOk())
+				.andExpect(jsonPath("$.code").value(200))
+				.andExpect(jsonPath("$.message").value("Success"))
+				.andExpect(jsonPath("$.data").exists());
+	}
+
+	@Test
+	void forecast_withoutLatitude_badRequest() throws Exception {
+		mockMvc.perform(get("/api/v1/forecast")
+				.param("lon", "27.5590")
+				.param("days", "2")
+				.param("provider", "openweather"))
+				.andExpect(status().isBadRequest());
+
+		mockMvc.perform(get("/api/v1/forecast")
+				.param("lon", "27.5590")
+				.param("days", "2")
+				.param("provider", "google"))
+				.andExpect(status().isBadRequest());
+	}
+
+	@Test
+	void forecast_latitudeWrongType_badRequest() throws Exception {
+		mockMvc.perform(get("/api/v1/forecast")
+				.param("lat", "test")
+				.param("lon", "27.5590")
+				.param("days", "2")
+				.param("provider", "openweather"))
+				.andExpect(status().isBadRequest());
+
+		mockMvc.perform(get("/api/v1/forecast")
+				.param("lat", "test")
+				.param("lon", "27.5590")
+				.param("days", "2")
+				.param("provider", "google"))
+				.andExpect(status().isBadRequest());
+	}
+
+	@Test
+	void forecast_latitudePosOverflow_internalServerError() throws Exception {
+		mockMvc.perform(get("/api/v1/forecast")
+				.param("lat", "1000")
+				.param("lon", "27.5590")
+				.param("days", "2")
+				.param("provider", "openweather"))
+				.andExpect(status().isInternalServerError())
+				.andExpect(jsonPath("$.code").value(500))
+				.andExpect(jsonPath("$.message").value("Failed to get weather data"));
+
+		mockMvc.perform(get("/api/v1/forecast")
+				.param("lat", "1000")
+				.param("lon", "27.5590")
+				.param("days", "2")
+				.param("provider", "google"))
+				.andExpect(status().isInternalServerError())
+				.andExpect(jsonPath("$.code").value(500))
+				.andExpect(jsonPath("$.message").value("Failed to get weather data"));
+	}
+
+	@Test
+	void forecast_latitudeNegOverflow_internalServerError() throws Exception {
+		mockMvc.perform(get("/api/v1/forecast")
+				.param("lat", "-1000")
+				.param("lon", "27.5590")
+				.param("days", "2")
+				.param("provider", "openweather"))
+				.andExpect(status().isInternalServerError())
+				.andExpect(jsonPath("$.code").value(500))
+				.andExpect(jsonPath("$.message").value("Failed to get weather data"));
+
+		mockMvc.perform(get("/api/v1/forecast")
+				.param("lat", "-1000")
+				.param("lon", "27.5590")
+				.param("days", "2")
+				.param("provider", "google"))
+				.andExpect(status().isInternalServerError())
+				.andExpect(jsonPath("$.code").value(500))
+				.andExpect(jsonPath("$.message").value("Failed to get weather data"));
+	}
+
+	@Test
+	void forecast_zeroDays_internalServerError() throws Exception {
+		mockMvc.perform(get("/api/v1/forecast")
+				.param("lat", "-1000")
+				.param("lon", "27.5590")
+				.param("days", "0")
+				.param("provider", "openweather"))
+				.andExpect(status().isInternalServerError())
+				.andExpect(jsonPath("$.code").value(500))
+				.andExpect(jsonPath("$.message").value("Failed to get weather data"));
+
+		mockMvc.perform(get("/api/v1/forecast")
+				.param("lat", "-1000")
+				.param("lon", "27.5590")
+				.param("days", "0")
+				.param("provider", "google"))
+				.andExpect(status().isInternalServerError())
+				.andExpect(jsonPath("$.code").value(500))
+				.andExpect(jsonPath("$.message").value("Failed to get weather data"));
+	}
+
+	@Test
+	void forecast_withoutDays_internalServerError() throws Exception {
+		mockMvc.perform(get("/api/v1/forecast")
+				.param("lat", "-1000")
+				.param("lon", "27.5590")
+				.param("provider", "openweather"))
+				.andExpect(status().isInternalServerError())
+				.andExpect(jsonPath("$.code").value(500))
+				.andExpect(jsonPath("$.message").value("Failed to get weather data"));
+
+		mockMvc.perform(get("/api/v1/forecast")
+				.param("lat", "-1000")
+				.param("lon", "27.5590")
+				.param("provider", "google"))
+				.andExpect(status().isInternalServerError())
+				.andExpect(jsonPath("$.code").value(500))
+				.andExpect(jsonPath("$.message").value("Failed to get weather data"));
+	}
+
+	@Test
+	void forecast_withoutProvider_badRequest() throws Exception {
+		mockMvc.perform(get("/api/v1/forecast")
+				.param("lat", "53.9006")
+				.param("lon", "27.5590")
+				.param("days", "2"))
+				.andExpect(status().isBadRequest());
+	}
+
+	@Test
+	void forecast_wrongProvider_badRequest() throws Exception {
+		mockMvc.perform(get("/api/v1/forecast")
+				.param("lat", "53.9006")
+				.param("lon", "27.5590")
+				.param("days", "2")
 				.param("provider", "__wrong_provider"))
 				.andExpect(status().isInternalServerError());
 	}
