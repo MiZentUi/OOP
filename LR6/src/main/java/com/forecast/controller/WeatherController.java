@@ -60,4 +60,38 @@ public class WeatherController {
                     .body(new StatusResponse(500, e.getMessage()));
         }
     }
+
+    @GetMapping("/forecast")
+    @Operation(summary = "Get Forecast", description = "Returns forecast for given coordinates")
+    @ApiResponses(value = {
+            @ApiResponse(responseCode = "200", description = "Success"),
+            @ApiResponse(responseCode = "400", description = "Bad Request"),
+            @ApiResponse(responseCode = "500", description = "Internal Server Error")
+    })
+    public ResponseEntity<?> getForecast(
+            @Parameter(description = "Latitude", required = true, example = "53.9006") @RequestParam String lat,
+            @Parameter(description = "Longitude", required = true, example = "27.5590") @RequestParam String lon,
+            @Parameter(description = "Days count", required = true, example = "2") @RequestParam int days,
+            @Parameter(description = "Weather provider", required = true, example = "openweather") @RequestParam String provider) {
+
+        try {
+            BigDecimal latDecimal = new BigDecimal(lat);
+            BigDecimal lonDecimal = new BigDecimal(lon);
+
+            var result = service.getForecast(latDecimal, lonDecimal, days, provider);
+
+            if (result == null) {
+                return ResponseEntity.status(HttpStatus.INTERNAL_SERVER_ERROR)
+                        .body(new StatusResponse(500, "Failed to get weather data"));
+            }
+
+            return ResponseEntity.ok(new SuccessResponse<>(200, "Success", result));
+        } catch (NumberFormatException e) {
+            return ResponseEntity.status(HttpStatus.BAD_REQUEST)
+                    .body(new StatusResponse(400, "invalid coordinates"));
+        } catch (Exception e) {
+            return ResponseEntity.status(HttpStatus.INTERNAL_SERVER_ERROR)
+                    .body(new StatusResponse(500, e.getMessage()));
+        }
+    }
 }
