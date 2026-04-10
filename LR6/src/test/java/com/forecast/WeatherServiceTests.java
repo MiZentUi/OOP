@@ -291,7 +291,7 @@ public class WeatherServiceTests {
             when(clients.get(provider).getCurrentWeather(any(BigDecimal.class), any(BigDecimal.class)))
                     .thenReturn(city.getValue());
 
-            assertEquals(city.getValue(), service.getCurrentWeatherByCity(city.getKey(), provider));
+            assertEquals(city.getValue(), service.getCurrentWeatherByCity(city.getKey(), provider).getTemperature());
         }
         verify(clients.get(provider), times(5)).getCurrentWeather(any(), any());
     }
@@ -310,20 +310,20 @@ public class WeatherServiceTests {
     @Test
     void getForecastByCity_validInput_returnCurrentWeather() throws Exception {
         var cities = Map.of(
-                "Minsk", new Forecast(LocalDateTime.of(2026, 4, 10, 12, 0), 10, 15, 10, 50),
-                "London", new Forecast(LocalDateTime.of(2026, 4, 11, 12, 0), 11, 16, 11, 51),
-                "Tokyo", new Forecast(LocalDateTime.of(2026, 4, 12, 12, 0), 12, 12, 12, 52),
-                "Shanghai", new Forecast(LocalDateTime.of(2026, 4, 13, 12, 0), 14, 14, 14, 54),
-                "Warsaw", new Forecast(LocalDateTime.of(2026, 4, 14, 12, 0), 15, 15, 15, 55));
+                "Minsk", List.of(new Forecast(LocalDateTime.of(2026, 4, 10, 12, 0), 10, 15, 10, 50)),
+                "London", List.of(new Forecast(LocalDateTime.of(2026, 4, 11, 12, 0), 11, 16, 11, 51)),
+                "Tokyo", List.of(new Forecast(LocalDateTime.of(2026, 4, 12, 12, 0), 12, 12, 12, 52)),
+                "Shanghai", List.of(new Forecast(LocalDateTime.of(2026, 4, 13, 12, 0), 14, 14, 14, 54)),
+                "Warsaw", List.of(new Forecast(LocalDateTime.of(2026, 4, 14, 12, 0), 15, 15, 15, 55)));
         var provider = "openweather";
 
         for (var city : cities.entrySet()) {
             when(clients.get(provider).getForecast(any(BigDecimal.class), any(BigDecimal.class), anyInt()))
-                    .thenReturn(List.of(city.getValue()));
+                    .thenReturn(city.getValue());
 
             assertEquals(city.getValue(), service.getForecastByCity(city.getKey(), 1, provider));
         }
-        verify(clients.get(provider), times(5)).getCurrentWeather(any(), any());
+        verify(clients.get(provider), times(5)).getForecast(any(), any(), anyInt());
     }
 
     @Test

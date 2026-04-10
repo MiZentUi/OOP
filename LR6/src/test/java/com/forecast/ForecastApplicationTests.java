@@ -345,7 +345,7 @@ class ForecastApplicationTests {
 	void weatherCity_googleWeatherValidMultiple_success() throws Exception {
 		mockMvc.perform(get("/api/v1/weather/city")
 				.param("city", "Minsk")
-				.param("city", "Tokyo")
+				.param("city", "London")
 				.param("provider", "google"))
 				.andExpect(status().isOk())
 				.andExpect(jsonPath("$.code").value(200))
@@ -367,8 +367,8 @@ class ForecastApplicationTests {
 
 	@Test
 	void forecastCity_googleWeatherValid_success() throws Exception {
-		mockMvc.perform(get("/api/v1/forecast")
-				.param("city", "Tokyo")
+		mockMvc.perform(get("/api/v1/forecast/city")
+				.param("city", "London")
 				.param("days", "2")
 				.param("provider", "google"))
 				.andExpect(status().isOk())
