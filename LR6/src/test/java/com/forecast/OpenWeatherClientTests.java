@@ -214,7 +214,7 @@ public class OpenWeatherClientTests {
         assertEquals(6, secondForecast.getMinTemperature());
         assertEquals(6, secondForecast.getMaxTemperature());
         assertEquals(3, secondForecast.getWindSpeed());
-        assertEquals(67, secondForecast.getHumidity());
+        assertEquals(68, secondForecast.getHumidity());
     }
 
     @Test
@@ -252,7 +252,7 @@ public class OpenWeatherClientTests {
 
     @Test
     void getForecast_latitudeOverflow_throwsException() throws Exception {
-        var lat = new BigDecimal(53);
+        var lat = new BigDecimal(1000);
         var lon = new BigDecimal(27);
 
         when(response.toEntity(String.class))

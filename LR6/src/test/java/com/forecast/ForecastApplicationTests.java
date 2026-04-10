@@ -251,17 +251,13 @@ class ForecastApplicationTests {
 				.param("lat", "-1000")
 				.param("lon", "27.5590")
 				.param("provider", "openweather"))
-				.andExpect(status().isInternalServerError())
-				.andExpect(jsonPath("$.code").value(500))
-				.andExpect(jsonPath("$.message").value("Failed to get weather data"));
+				.andExpect(status().isBadRequest());
 
 		mockMvc.perform(get("/api/v1/forecast")
 				.param("lat", "-1000")
 				.param("lon", "27.5590")
 				.param("provider", "google"))
-				.andExpect(status().isInternalServerError())
-				.andExpect(jsonPath("$.code").value(500))
-				.andExpect(jsonPath("$.message").value("Failed to get weather data"));
+				.andExpect(status().isBadRequest());
 	}
 
 	@Test

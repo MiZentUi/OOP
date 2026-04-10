@@ -230,14 +230,14 @@ public class GoogleWeatherClientTests {
 
     @Test
     void getForecast_latitudeOverflow_throwsException() throws Exception {
-        var lat = new BigDecimal(53);
+        var lat = new BigDecimal(1000);
         var lon = new BigDecimal(27);
 
         when(response.toEntity(String.class))
                 .thenReturn(new ResponseEntity<>(validForecastBody, HttpStatus.OK));
 
         var exception = assertThrows(Exception.class, () -> client.getForecast(lat, lon, 2));
-        assertEquals(exception.getMessage(), "coordinates must be in bounds (lat: -90..90, lon: -180..180)");
+        assertEquals("coordinates must be in bounds (lat: -90..90, lon: -180..180)", exception.getMessage());
     }
 
     @Test

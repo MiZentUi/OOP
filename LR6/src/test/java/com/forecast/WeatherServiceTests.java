@@ -1,8 +1,12 @@
 package com.forecast;
 
 import static org.junit.jupiter.api.Assertions.assertEquals;
+import static org.junit.jupiter.api.Assertions.assertNull;
 import static org.mockito.ArgumentMatchers.any;
 import static org.mockito.ArgumentMatchers.anyInt;
+import static org.mockito.ArgumentMatchers.isNull;
+import static org.mockito.Mockito.doReturn;
+import static org.mockito.Mockito.doThrow;
 import static org.mockito.Mockito.mock;
 import static org.mockito.Mockito.times;
 import static org.mockito.Mockito.verify;
@@ -13,6 +17,7 @@ import java.time.LocalDateTime;
 import java.util.List;
 import java.util.Map;
 
+import org.hamcrest.number.BigDecimalCloseTo;
 import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.Test;
 import org.springframework.beans.factory.annotation.Autowired;
@@ -120,18 +125,18 @@ public class WeatherServiceTests {
                 .thenReturn(forecast);
 
         assertEquals(forecast, service.getForecast(lat, lon, forecast.size(), provider));
-        verify(clients.get(provider), times(1)).getForecast(any(), any(), any());
+        verify(clients.get(provider), times(1)).getForecast(any(), any(), anyInt());
     }
 
     @Test
     void getForecast_nullCoordinates_returnNullCurrentWeather() throws Exception {
         var provider = "openweather";
 
-        when(clients.get(provider).getForecast(any(BigDecimal.class), any(BigDecimal.class), anyInt()))
-                .thenReturn(null);
+        when(clients.get(provider).getForecast(isNull(), isNull(), anyInt()))
+                .thenThrow(Exception.class);
 
-        assertEquals(null, service.getForecast(null, null, 2, provider));
-        verify(clients.get(provider), times(1)).getForecast(any(), any(), any());
+        assertNull(service.getForecast(null, null, 2, provider));
+        verify(clients.get(provider), times(1)).getForecast(any(), any(), anyInt());
     }
 
     @Test
@@ -144,7 +149,7 @@ public class WeatherServiceTests {
                 .thenThrow(new RuntimeException());
 
         assertEquals(null, service.getForecast(lat, lon, 2, provider));
-        verify(clients.get(provider), times(1)).getForecast(any(), any(), any());
+        verify(clients.get(provider), times(1)).getForecast(any(), any(), anyInt());
     }
 
     @Test
