@@ -40,7 +40,6 @@ services:
     ports:
       - 8081:8080
     volumes:
-      # - ./servers.json:/pgadmin4/servers.json
       - pgadmin-data:/var/lib/pgadmin
 
 volumes:

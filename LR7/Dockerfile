@@ -1,8 +1,8 @@
 FROM gradle:jdk21 AS builder
 WORKDIR /app
-VOLUME app
 COPY . /app/
-RUN gradle clean build -x test
+RUN --mount=type=cache,target=/home/gradle/.gradle \ 
+    ./gradlew clean build -x test --no-daemon
 
 FROM eclipse-temurin:21-jre
 WORKDIR /app
