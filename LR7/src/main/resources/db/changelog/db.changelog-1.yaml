@@ -1,350 +1,344 @@
 databaseChangeLog:
-  - changeSet:
-      id: "1"
-      author: mizentui
-      labels: init
-      comment: db first changelog - table creation
-      changes:
-        - createTable:
-            tableName: interviewer
-            columns:
-              - column:
-                  name: id
-                  type: bigint
-                  autoIncrement: true
-                  constraints:
-                    primaryKey: true
-                    nullable: false
-              - column:
-                  name: name
-                  type: varchar(100)
-                  constraints:
-                    nullable: false
+    - changeSet:
+          id: "1"
+          author: mizentui
+          labels: init
+          comment: db first changelog - table creation
+          changes:
+              - createTable:
+                    tableName: interviewers
+                    columns:
+                        - column:
+                              name: id
+                              type: bigint
+                              autoIncrement: true
+                              constraints:
+                                  primaryKey: true
+                                  nullable: false
+                        - column:
+                              name: name
+                              type: varchar(100)
+                              constraints:
+                                  nullable: false
 
-        - createTable:
-            tableName: candidate
-            columns:
-              - column:
-                  name: id
-                  type: bigint
-                  autoIncrement: true
-                  constraints:
-                    primaryKey: true
-                    nullable: false
-              - column:
-                  name: name
-                  type: varchar(100)
-                  constraints:
-                    nullable: false
+              - createTable:
+                    tableName: candidates
+                    columns:
+                        - column:
+                              name: id
+                              type: bigint
+                              autoIncrement: true
+                              constraints:
+                                  primaryKey: true
+                                  nullable: false
+                        - column:
+                              name: name
+                              type: varchar(100)
+                              constraints:
+                                  nullable: false
 
-        - createTable:
-            tableName: slot
-            columns:
-              - column:
-                  name: id
-                  type: bigint
-                  autoIncrement: true
-                  constraints:
-                    primaryKey: true
-                    nullable: false
-              - column:
-                  name: interviewer_id
-                  type: bigint
-                  constraints:
-                    nullable: false
-              - column:
-                  name: begin
-                  type: datetime
-                  constraints:
-                    nullable: false
-              - column:
-                  name: end
-                  type: datetime
-                  constraints:
-                    nullable: false
+              - createTable:
+                    tableName: slots
+                    columns:
+                        - column:
+                              name: id
+                              type: bigint
+                              autoIncrement: true
+                              constraints:
+                                  primaryKey: true
+                                  nullable: false
+                        - column:
+                              name: interviewer_id
+                              type: bigint
+                              constraints:
+                                  nullable: false
+                        - column:
+                              name: begin
+                              type: datetime
+                              constraints:
+                                  nullable: false
+                        - column:
+                              name: end
+                              type: datetime
+                              constraints:
+                                  nullable: false
 
-        - addForeignKeyConstraint:
-            baseTableName: slot
-            baseColumnNames: interviewer_id
-            constraintName: fk_slot_interviwer
-            referencedTableName: interviewer
-            referencedColumnNames: id
-            deleteCascade: true
+              - addForeignKeyConstraint:
+                    baseTableName: slots
+                    baseColumnNames: interviewer_id
+                    constraintName: fk_slots_interviwer
+                    referencedTableName: interviewers
+                    referencedColumnNames: id
+                    deleteCascade: true
 
-        - createIndex:
-            tableName: slot
-            indexName: idx_slot_interviewer_id
-            column:
-              name: interviewer_id
+              - createIndex:
+                    tableName: slots
+                    indexName: idx_slots_interviewer
+                    column:
+                        name: interviewer_id
 
-        - createTable:
-            tableName: session
-            columns:
-              - column:
-                  name: id
-                  type: bigint
-                  autoIncrement: true
-                  constraints:
-                    primaryKey: true
-                    nullable: false
-              - column:
-                  name: candidate_id
-                  type: bigint
-                  constraints:
-                    nullable: false
-              - column:
-                  name: slot_id
-                  type: bigint
-                  constraints:
-                    nullable: false
+              - createTable:
+                    tableName: sessions
+                    columns:
+                        - column:
+                              name: id
+                              type: bigint
+                              autoIncrement: true
+                              constraints:
+                                  primaryKey: true
+                                  nullable: false
+                        - column:
+                              name: candidate_id
+                              type: bigint
+                              constraints:
+                                  nullable: false
+                        - column:
+                              name: slot_id
+                              type: bigint
+                              constraints:
+                                  nullable: false
 
-        - addForeignKeyConstraint:
-            baseTableName: session
-            baseColumnNames: candidate_id
-            constraintName: fk_session_candidate
-            referencedTableName: candidate
-            referencedColumnNames: id
-            deleteCascade: true
+              - addForeignKeyConstraint:
+                    baseTableName: sessions
+                    baseColumnNames: candidate_id
+                    constraintName: fk_sessions_candidate
+                    referencedTableName: candidates
+                    referencedColumnNames: id
+                    deleteCascade: true
 
-        - addForeignKeyConstraint:
-            baseTableName: session
-            baseColumnNames: slot_id
-            constraintName: fk_session_slot
-            referencedTableName: slot
-            referencedColumnNames: id
-            deleteCascade: true
+              - addForeignKeyConstraint:
+                    baseTableName: sessions
+                    baseColumnNames: slot_id
+                    constraintName: fk_sessions_slot
+                    referencedTableName: slots
+                    referencedColumnNames: id
+                    deleteCascade: true
 
-        - createIndex:
-            tableName: session
-            indexName: idx_session_candidate_id
-            column:
-              name: candidate_id
+              - createIndex:
+                    tableName: sessions
+                    indexName: idx_sessions_candidate
+                    column:
+                        name: candidate_id
 
-        - createIndex:
-            tableName: session
-            indexName: idx_session_slot_id
-            column:
-              name: slot_id
+              - createIndex:
+                    tableName: sessions
+                    indexName: idx_sessions_slot_id
+                    column:
+                        name: slot_id
 
-        - createTable:
-            tableName: subject
-            columns:
-              - column:
-                  name: id
-                  type: bigint
-                  autoIncrement: true
-                  constraints:
-                    primaryKey: true
-                    nullable: false
-              - column:
-                  name: name
-                  type: varchar(100)
-                  constraints:
-                    nullable: false
+              - createTable:
+                    tableName: subjects
+                    columns:
+                        - column:
+                              name: id
+                              type: bigint
+                              autoIncrement: true
+                              constraints:
+                                  primaryKey: true
+                                  nullable: false
+                        - column:
+                              name: name
+                              type: varchar(100)
+                              constraints:
+                                  nullable: false
 
-        - sql:
-            dbms: postgresql
-            sql: CREATE TYPE difficulty AS ENUM ('junior','middle','senior');
+              - sql:
+                    dbms: postgresql
+                    sql: CREATE TYPE difficulty AS ENUM ('junior','middle','senior');
 
-        - createTable:
-            tableName: task
-            columns:
-              - column:
-                  name: id
-                  type: bigint
-                  autoIncrement: true
-                  constraints:
-                    primaryKey: true
-                    nullable: false
-              - column:
-                  name: difficulty
-                  type: difficulty
-                  constraints:
-                    nullable: false
-              - column:
-                  name: subject_id
-                  type: bigint
-                  constraints:
-                    nullable: false
-              - column:
-                  name: statement
-                  type: text
-                  constraints:
-                    nullable: false
+              - createTable:
+                    tableName: tasks
+                    columns:
+                        - column:
+                              name: id
+                              type: bigint
+                              autoIncrement: true
+                              constraints:
+                                  primaryKey: true
+                                  nullable: false
+                        - column:
+                              name: difficulty
+                              type: difficulty
+                              constraints:
+                                  nullable: false
+                        - column:
+                              name: subject_id
+                              type: bigint
+                              constraints:
+                                  nullable: false
+                        - column:
+                              name: statement
+                              type: text
+                              constraints:
+                                  nullable: false
 
-        - addForeignKeyConstraint:
-            baseTableName: task
-            baseColumnNames: subject_id
-            constraintName: fk_task_subject
-            referencedTableName: subject
-            referencedColumnNames: id
-            deleteCascade: true
+              - addForeignKeyConstraint:
+                    baseTableName: tasks
+                    baseColumnNames: subject_id
+                    constraintName: fk_tasks_subject
+                    referencedTableName: subjects
+                    referencedColumnNames: id
+                    deleteCascade: true
 
-        - createIndex:
-            tableName: task
-            indexName: idx_task_subject_id
-            column:
-              name: subject_id
+              - createIndex:
+                    tableName: tasks
+                    indexName: idx_tasks_subject
+                    column:
+                        name: subject_id
 
-        - createTable:
-            tableName: session_task
-            columns:
-              - column:
-                  name: session_id
-                  type: bigint
-                  constraints:
-                    nullable: false
-              - column:
-                  name: task_id
-                  type: bigint
-                  constraints:
-                    nullable: false
+              - createTable:
+                    tableName: session_tasks
+                    columns:
+                        - column:
+                              name: session_id
+                              type: bigint
+                              constraints:
+                                  nullable: false
+                        - column:
+                              name: task_id
+                              type: bigint
+                              constraints:
+                                  nullable: false
 
-        - addPrimaryKey:
-            tableName: session_task
-            columnNames: session_id,task_id
-            constraintName: pk_session_tasks
+              - addPrimaryKey:
+                    tableName: session_tasks
+                    columnNames: session_id,task_id
+                    constraintName: pk_session_tasks
 
-        - addForeignKeyConstraint:
-            baseTableName: session_task
-            baseColumnNames: session_id
-            constraintName: fk_st_session
-            referencedTableName: session
-            referencedColumnNames: id
-            deleteCascade: true
+              - addForeignKeyConstraint:
+                    baseTableName: session_tasks
+                    baseColumnNames: session_id
+                    constraintName: fk_st_session
+                    referencedTableName: sessions
+                    referencedColumnNames: id
+                    deleteCascade: true
 
-        - addForeignKeyConstraint:
-            baseTableName: session_task
-            baseColumnNames: task_id
-            constraintName: fk_st_task
-            referencedTableName: task
-            referencedColumnNames: id
-            deleteCascade: true
+              - addForeignKeyConstraint:
+                    baseTableName: session_tasks
+                    baseColumnNames: task_id
+                    constraintName: fk_st_task
+                    referencedTableName: tasks
+                    referencedColumnNames: id
+                    deleteCascade: true
 
-        - createIndex:
-            tableName: session_task
-            indexName: idx_st_session_id
-            column:
-              name: session_id
+              - createIndex:
+                    tableName: session_tasks
+                    indexName: idx_st_session
+                    column:
+                        name: session_id
 
-        - createIndex:
-            tableName: session_task
-            indexName: idx_st_task_id
-            column:
-              name: task_id
+              - createIndex:
+                    tableName: session_tasks
+                    indexName: idx_st_task
+                    column:
+                        name: task_id
 
-        - createIndex:
-            tableName: task
-            indexName: idx_task_subject
-            column:
-              name: subject_id
+              - sql:
+                    dbms: postgresql
+                    sql: CREATE TYPE fb_recommendation AS ENUM ('hire','no hire');
 
-        - sql:
-            dbms: postgresql
-            sql: CREATE TYPE feedback_rec AS ENUM ('hire','no hire');
+              - createTable:
+                    tableName: feedback
+                    columns:
+                        - column:
+                              name: id
+                              type: bigint
+                              autoIncrement: true
+                              constraints:
+                                  primaryKey: true
+                                  nullable: false
+                        - column:
+                              name: session_id
+                              type: bigint
+                              constraints:
+                                  nullable: false
+                        - column:
+                              name: recommendation
+                              type: fb_recommendation
+                              constraints:
+                                  nullable: false
+                        - column:
+                              name: comment
+                              type: text
+                              constraints:
+                                  nullable: false
 
-        - createTable:
-            tableName: feedback
-            columns:
-              - column:
-                  name: id
-                  type: bigint
-                  autoIncrement: true
-                  constraints:
-                    primaryKey: true
-                    nullable: false
-              - column:
-                  name: session_id
-                  type: bigint
-                  constraints:
-                    nullable: false
-              - column:
-                  name: recommendation
-                  type: feedback_rec
-                  constraints:
-                    nullable: false
-              - column:
-                  name: comment
-                  type: text
-                  constraints:
-                    nullable: false
+              - addForeignKeyConstraint:
+                    baseTableName: feedback
+                    baseColumnNames: session_id
+                    constraintName: fk_feedback_session
+                    referencedTableName: sessions
+                    referencedColumnNames: id
+                    deleteCascade: true
 
-        - addForeignKeyConstraint:
-            baseTableName: feedback
-            baseColumnNames: session_id
-            constraintName: fk_feedback_session
-            referencedTableName: session
-            referencedColumnNames: id
-            deleteCascade: true
+              - sql:
+                    dbms: postgresql
+                    sql: CREATE TYPE skill_type AS ENUM ('soft','hard');
 
-        - sql:
-            dbms: postgresql
-            sql: CREATE TYPE skill_type AS ENUM ('soft','hard');
+              - createTable:
+                    tableName: skill
+                    columns:
+                        - column:
+                              name: id
+                              type: bigint
+                              autoIncrement: true
+                              constraints:
+                                  primaryKey: true
+                                  nullable: false
+                        - column:
+                              name: type
+                              type: skill_type
+                              constraints:
+                                  nullable: false
+                        - column:
+                              name: name
+                              type: varchar(100)
+                              constraints:
+                                  nullable: false
 
-        - createTable:
-            tableName: skill
-            columns:
-              - column:
-                  name: id
-                  type: bigint
-                  autoIncrement: true
-                  constraints:
-                    primaryKey: true
-                    nullable: false
-              - column:
-                  name: type
-                  type: skill_type
-                  constraints:
-                    nullable: false
-              - column:
-                  name: name
-                  type: varchar(100)
-                  constraints:
-                    nullable: false
+              - createTable:
+                    tableName: feedback_skills
+                    columns:
+                        - column:
+                              name: feedback_id
+                              type: bigint
+                              constraints:
+                                  nullable: false
+                        - column:
+                              name: skill_id
+                              type: bigint
+                              constraints:
+                                  nullable: false
 
-        - createTable:
-            tableName: feedback_skills
-            columns:
-              - column:
-                  name: feedback_id
-                  type: bigint
-                  constraints:
-                    nullable: false
-              - column:
-                  name: skill_id
-                  type: bigint
-                  constraints:
-                    nullable: false
+              - addPrimaryKey:
+                    tableName: feedback_skills
+                    columnNames: feedback_id,skill_id
+                    constraintName: pk_feedback_skills
 
-        - addPrimaryKey:
-            tableName: feedback_skills
-            columnNames: feedback_id,skill_id
-            constraintName: pk_feedback_skills
+              - addForeignKeyConstraint:
+                    baseTableName: feedback_skills
+                    baseColumnNames: feedback_id
+                    constraintName: fk_fs_feedback
+                    referencedTableName: feedback
+                    referencedColumnNames: id
+                    deleteCascade: true
 
-        - addForeignKeyConstraint:
-            baseTableName: feedback_skills
-            baseColumnNames: feedback_id
-            constraintName: fk_fs_feedback
-            referencedTableName: feedback
-            referencedColumnNames: id
-            deleteCascade: true
+              - addForeignKeyConstraint:
+                    baseTableName: feedback_skills
+                    baseColumnNames: skill_id
+                    constraintName: fk_fs_skill
+                    referencedTableName: skill
+                    referencedColumnNames: id
+                    deleteCascade: true
 
-        - addForeignKeyConstraint:
-            baseTableName: feedback_skills
-            baseColumnNames: skill_id
-            constraintName: fk_fs_skill
-            referencedTableName: skill
-            referencedColumnNames: id
-            deleteCascade: true
+              - createIndex:
+                    tableName: feedback_skills
+                    indexName: idx_fs_feedback
+                    column:
+                        name: feedback_id
 
-        - createIndex:
-            tableName: feedback_skills
-            indexName: idx_fs_feedback_id
-            column:
-              name: feedback_id
-
-        - createIndex:
-            tableName: feedback_skills
-            indexName: idx_fs_skill_id
-            column:
-              name: skill_id
+              - createIndex:
+                    tableName: feedback_skills
+                    indexName: idx_fs_skill
+                    column:
+                        name: skill_id
