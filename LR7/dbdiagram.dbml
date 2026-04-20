@@ -1,0 +1,92 @@
+Table candidates {
+  id integer [primary key]
+  name varchar
+}
+
+Table interviewers {
+  id integer [primary key]
+  name varchar
+}
+
+Table slots {
+  id integer [primary key]
+  interviewer_id integer [not null]
+  begin datetime
+  end datetime
+
+  indexes {
+    (interviewer_id)
+  }
+}
+
+Table sessions {
+  id integer [primary key]
+  candidate_id integer [not null]
+  slot_id integer [not null]
+
+  indexes {
+    (candidate_id, slot_id)
+  }
+}
+
+Table subjects {
+  id integer [primary key]
+  name varchar
+}
+
+Table tasks {
+  id integer [primary key]
+  difficulty enum(junior, middle, senior)
+  subject_id integer [not null]
+  statement text
+
+  indexes {
+    (subject_id)
+  }
+}
+
+Table session_tasks {
+  session_id integer [not null]
+  task_id integer [not null]
+
+  indexes {
+    (session_id, task_id)
+  }
+}
+
+Table skills {
+  id integer [primary key]
+  type enum('soft', 'hard')
+  name varchar
+}
+
+Table feedback {
+  id integer [primary key]
+  session_id integer [not null, unique]
+  recommendation enum('hire', 'no hire')
+  comment text
+}
+
+Table feedback_skills {
+  feedback_id integer [not null]
+  skill_id integer [not null]
+
+  indexes {
+    (feedback_id, skill_id)
+  }
+}
+
+Ref: sessions.candidate_id > candidates.id
+Ref: sessions.slot_id > slots.id
+
+Ref: slots.interviewer_id > interviewers.id
+
+Ref: tasks.subject_id > subjects.id
+
+Ref: session_tasks.session_id > sessions.id
+Ref: session_tasks.task_id > tasks.id
+
+Ref: feedback.session_id > sessions.id
+
+Ref: feedback_skills.feedback_id > feedback.id
+Ref: feedback_skills.skill_id > skills.id

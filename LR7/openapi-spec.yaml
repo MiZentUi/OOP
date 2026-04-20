@@ -1,0 +1,1084 @@
+openapi: "3.0.3"
+info:
+  title: Interview platform API
+  version: "1.0"
+servers:
+  - url: https://localhost:8080/api/v1
+tags:
+  - name: Authentication
+  - name: Interviewers
+  - name: Candidates
+  - name: Slots
+  - name: Tasks
+  - name: Sessions
+  - name: Skills
+  - name: Feedbacks
+  - name: Interviewer role
+  - name: Candidate role
+
+paths:
+  /login:
+    post:
+      tags:
+        - Authentication
+      summary: Get auth token
+      operationId: login
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: "#/components/schemas/LoginRequest"
+      responses:
+        200:
+          $ref: "#/components/responses/auth"
+        404:
+          description: User not found
+        default:
+          $ref: "#/components/responses/default"
+
+  /interviewers:
+    get:
+      summary: Get all interviewers - required roles [interviewer]
+      tags:
+        - Interviewers
+        - Interviewer role
+      operationId: getInterviewers
+      security:
+        - BearerAuth: []
+      responses:
+        200:
+          description: Interviewers
+          content:
+            application/json:
+              schema:
+                type: array
+                items:
+                  $ref: "#/components/schemas/Interviewer"
+        401:
+          $ref: "#/components/responses/unauthorized"
+        default:
+          $ref: "#/components/responses/default"
+
+    post:
+      summary: Interviewer registration
+      tags:
+        - Interviewers
+        - Authentication
+      operationId: createInterviewer
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: "#/components/schemas/Interviewer"
+      responses:
+        201:
+          $ref: "#/components/responses/auth"
+        default:
+          $ref: "#/components/responses/default"
+
+  /interviewers/{id}:
+    get:
+      summary: Get interviewer - required roles [interviewer, candidate]
+      description: Interviewer - all, Candidate - only his interviewers
+      tags:
+        - Interviewers
+        - Interviewer role
+        - Candidate role
+      operationId: getInterviewer
+      security:
+        - BearerAuth: []
+      parameters:
+        - $ref: "#/components/parameters/id"
+      responses:
+        200:
+          description: Current interviewer
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/Interviewer"
+        401:
+          $ref: "#/components/responses/unauthorized"
+        default:
+          $ref: "#/components/responses/default"
+
+    put:
+      summary: Update interviewer - required roles [interviewer]
+      tags:
+        - Interviewers
+        - Interviewer role
+      operationId: updateInterviewer
+      security:
+        - BearerAuth: []
+      parameters:
+        - $ref: "#/components/parameters/id"
+      requestBody:
+        description: Updated interviewer
+        content:
+          application/json:
+            schema:
+              $ref: "#/components/schemas/Interviewer"
+      responses:
+        200:
+          description: Updated interviewer
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/Interviewer"
+        401:
+          $ref: "#/components/responses/unauthorized"
+        default:
+          $ref: "#/components/responses/default"
+
+    delete:
+      summary: Delete interviewer - required roles [interviewer]
+      tags:
+        - Interviewers
+        - Interviewer role
+      operationId: deleteInterviewer
+      security:
+        - BearerAuth: []
+      parameters:
+        - $ref: "#/components/parameters/id"
+      responses:
+        204:
+          description: Deleted
+        401:
+          $ref: "#/components/responses/unauthorized"
+        default:
+          $ref: "#/components/responses/default"
+
+  /interviewers/{id}/sessions:
+    get:
+      summary: Get interviewer sessions - required roles [interviewer]
+      tags:
+        - Interviewers
+        - Sessions
+        - Interviewer role
+      operationId: getInterviewerSessions
+      security:
+        - BearerAuth: []
+      parameters:
+        - $ref: "#/components/parameters/id"
+      responses:
+        200:
+          description: Sessions
+          content:
+            application/json:
+              schema:
+                type: array
+                items:
+                  $ref: "#/components/schemas/Session"
+        401:
+          $ref: "#/components/responses/unauthorized"
+        default:
+          $ref: "#/components/responses/default"
+
+  /candidates:
+    get:
+      summary: Get candidates - required roles [interviewer]
+      tags:
+        - Candidates
+        - Interviewer role
+      operationId: getCandidates
+      security:
+        - BearerAuth: []
+      responses:
+        200:
+          description: All candidates
+          content:
+            application/json:
+              schema:
+                type: array
+                items:
+                  $ref: "#/components/schemas/Candidate"
+        401:
+          $ref: "#/components/responses/unauthorized"
+        default:
+          $ref: "#/components/responses/default"
+
+    post:
+      summary: Candidate registration
+      tags:
+        - Candidates
+        - Authentication
+      operationId: createCandidate
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: "#/components/schemas/Candidate"
+      responses:
+        201:
+          $ref: "#/components/responses/auth"
+        default:
+          $ref: "#/components/responses/default"
+
+  /candidates/{id}:
+    get:
+      summary: Get candidates - required roles [candidate, interviewer]
+      description: Candidate - self, Interviewer - all
+      tags:
+        - Candidates
+        - Candidate role
+        - Interviewer role
+      operationId: getCandidate
+      security:
+        - BearerAuth: []
+      parameters:
+        - $ref: "#/components/parameters/id"
+      responses:
+        200:
+          description: Requested candidate
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/Candidate"
+        401:
+          $ref: "#/components/responses/unauthorized"
+        default:
+          $ref: "#/components/responses/default"
+
+    put:
+      summary: Update candidate - required roles [candidate]
+      tags:
+        - Candidates
+        - Candidate role
+      operationId: updateCandidate
+      security:
+        - BearerAuth: []
+      parameters:
+        - $ref: "#/components/parameters/id"
+      requestBody:
+        description: Changed candidate
+        content:
+          application/json:
+            schema:
+              $ref: "#/components/schemas/Candidate"
+      responses:
+        200:
+          description: Updated candidate
+        401:
+          $ref: "#/components/responses/unauthorized"
+        default:
+          $ref: "#/components/responses/default"
+
+    delete:
+      summary: Delete candidate - required roles [candidate]
+      tags:
+        - Candidates
+        - Candidate role
+      operationId: deleteCandidate
+      security:
+        - BearerAuth: []
+      parameters:
+        - $ref: "#/components/parameters/id"
+      responses:
+        204:
+          description: Deleted
+        401:
+          $ref: "#/components/responses/unauthorized"
+        default:
+          $ref: "#/components/responses/default"
+
+  /candidates/{id}/sessions:
+    get:
+      summary: Get candidate sessions - required roles [candidate, interviewer]
+      description: Candidate - self, Interviewer - all
+      tags:
+        - Candidates
+        - Sessions
+        - Candidate role
+        - Interviewer role
+      operationId: getCandidateSessions
+      security:
+        - BearerAuth: []
+      parameters:
+        - $ref: "#/components/parameters/id"
+      responses:
+        200:
+          description: Sessions
+          content:
+            application/json:
+              schema:
+                type: array
+                items:
+                  $ref: "#/components/schemas/Session"
+        401:
+          $ref: "#/components/responses/unauthorized"
+        default:
+          $ref: "#/components/responses/default"
+
+  /candidates/{id}/feedbacks:
+    get:
+      summary: Get candidate sessions - required roles [candidate, interviewer]
+      tags:
+        - Candidates
+        - Feedbacks
+        - Candidate role
+        - Interviewer role
+      operationId: getCandidateFeedbacks
+      security:
+        - BearerAuth: []
+      parameters:
+        - $ref: "#/components/parameters/id"
+      responses:
+        200:
+          description: Feedbacks
+          content:
+            application/json:
+              schema:
+                type: array
+                items:
+                  $ref: "#/components/schemas/Feedback"
+        401:
+          $ref: "#/components/responses/unauthorized"
+        default:
+          $ref: "#/components/responses/default"
+
+  /slots:
+    get:
+      summary: Get interviewer slots - required roles [interviewer]
+      tags:
+        - Slots
+      operationId: getSlots
+      security:
+        - BearerAuth: []
+      responses:
+        200:
+          description: Current interviewer slots
+          content:
+            application/json:
+              schema:
+                type: array
+                items:
+                  $ref: "#/components/schemas/Slot"
+        401:
+          $ref: "#/components/responses/unauthorized"
+        default:
+          $ref: "#/components/responses/default"
+
+    post:
+      summary: Add interviewer slot - required roles [interviewer]
+      tags:
+        - Slots
+        - Interviewer role
+      operationId: createSlot
+      security:
+        - BearerAuth: []
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: "#/components/schemas/Slot"
+      responses:
+        201:
+          description: Created slot
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/Slot"
+        401:
+          $ref: "#/components/responses/unauthorized"
+        default:
+          $ref: "#/components/responses/default"
+
+  /slots/{id}:
+    put:
+      summary: Update interviewer slot - required roles [interviewer]
+      tags:
+        - Slots
+        - Interviewer role
+      operationId: updateSlot
+      security:
+        - BearerAuth: []
+      parameters:
+        - $ref: "#/components/parameters/id"
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: "#/components/schemas/Slot"
+      responses:
+        200:
+          description: Updated slot
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/Slot"
+        401:
+          $ref: "#/components/responses/unauthorized"
+        default:
+          $ref: "#/components/responses/default"
+
+    delete:
+      summary: Delete interviewer slot - required roles [interviewer]
+      tags:
+        - Slots
+        - Interviewer role
+      operationId: deleteSlot
+      security:
+        - BearerAuth: []
+      parameters:
+        - $ref: "#/components/parameters/id"
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: "#/components/schemas/Slot"
+      responses:
+        204:
+          description: Deleted
+        401:
+          $ref: "#/components/responses/unauthorized"
+        default:
+          $ref: "#/components/responses/default"
+
+  /tasks:
+    get:
+      summary: Get all tasks - required roles [interviewer]
+      tags:
+        - Tasks
+        - Interviewer role
+      operationId: getTasks
+      security:
+        - BearerAuth: []
+      responses:
+        200:
+          description: Tasks
+          content:
+            application/json:
+              schema:
+                type: array
+                items:
+                  $ref: "#/components/schemas/Task"
+        401:
+          $ref: "#/components/responses/unauthorized"
+        default:
+          $ref: "#/components/responses/default"
+    post:
+      summary: Add task - required roles [interviewer]
+      tags:
+        - Tasks
+        - Interviewer role
+      operationId: createTask
+      security:
+        - BearerAuth: []
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: "#/components/schemas/Task"
+      responses:
+        201:
+          description: Added task
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/Task"
+        401:
+          $ref: "#/components/responses/unauthorized"
+        default:
+          $ref: "#/components/responses/default"
+
+  /tasks/{id}:
+    put:
+      summary: Update task - required roles [interviewer]
+      tags:
+        - Tasks
+        - Interviewer role
+      operationId: updateTask
+      security:
+        - BearerAuth: []
+      parameters:
+        - $ref: "#/components/parameters/id"
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: "#/components/schemas/Task"
+      responses:
+        201:
+          description: Updated task
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/Task"
+        401:
+          $ref: "#/components/responses/unauthorized"
+        default:
+          $ref: "#/components/responses/default"
+
+    delete:
+      summary: Delete task - required roles [interviewer]
+      tags:
+        - Tasks
+        - Interviewer role
+      operationId: deleteTask
+      security:
+        - BearerAuth: []
+      parameters:
+        - $ref: "#/components/parameters/id"
+      responses:
+        204:
+          description: Deleted
+        401:
+          $ref: "#/components/responses/unauthorized"
+        default:
+          $ref: "#/components/responses/default"
+
+  /skills:
+    get:
+      summary: Get all skills - required roles [interviewer]
+      tags:
+        - Skills
+        - Interviewer role
+      operationId: getSkills
+      security:
+        - BearerAuth: []
+      responses:
+        200:
+          description: Skills
+          content:
+            application/json:
+              schema:
+                type: array
+                items:
+                  $ref: "#/components/schemas/Skill"
+        401:
+          $ref: "#/components/responses/unauthorized"
+        default:
+          $ref: "#/components/responses/default"
+
+    post:
+      summary: Add skill - required roles [interviewer]
+      tags:
+        - Skills
+        - Interviewer role
+      operationId: createSkill
+      security:
+        - BearerAuth: []
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: "#/components/schemas/Skill"
+      responses:
+        200:
+          description: Added skill
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/Skill"
+        401:
+          $ref: "#/components/responses/unauthorized"
+        default:
+          $ref: "#/components/responses/default"
+
+  /skills/{id}:
+    get:
+      summary: Get skill - required roles [interviewer, candidate]
+      tags:
+        - Skills
+        - Interviewer role
+        - Candidate role
+      operationId: getSkill
+      security:
+        - BearerAuth: []
+      parameters:
+        - $ref: "#/components/parameters/id"
+      responses:
+        200:
+          description: Skill
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/Skill"
+        401:
+          $ref: "#/components/responses/unauthorized"
+        default:
+          $ref: "#/components/responses/default"
+
+    delete:
+      summary: Delete skill - required roles [interviewer]
+      tags:
+        - Skills
+        - Interviewer role
+      operationId: deleteSkill
+      security:
+        - BearerAuth: []
+      parameters:
+        - $ref: "#/components/parameters/id"
+      responses:
+        204:
+          description: Deleted
+        401:
+          $ref: "#/components/responses/unauthorized"
+        default:
+          $ref: "#/components/responses/default"
+
+  /sessions:
+    get:
+      summary: Get all sessions - required roles [interviewer]
+      tags:
+        - Sessions
+        - Interviewer role
+      operationId: getSessions
+      security:
+        - BearerAuth: []
+      responses:
+        200:
+          description: Sessions
+          content:
+            application/json:
+              schema:
+                type: array
+                items:
+                  $ref: "#/components/schemas/Session"
+        401:
+          $ref: "#/components/responses/unauthorized"
+        default:
+          $ref: "#/components/responses/default"
+
+    post:
+      summary: Create session - required roles [interviewer]
+      tags:
+        - Sessions
+        - Interviewer role
+      operationId: createSession
+      security:
+        - BearerAuth: []
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: "#/components/schemas/Session"
+      responses:
+        201:
+          description: Created session
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/Session"
+        401:
+          $ref: "#/components/responses/unauthorized"
+        default:
+          $ref: "#/components/responses/default"
+
+  /sessions/{id}:
+    get:
+      summary: Get session - required roles [interviewer, candidate]
+      description: Interviewer - all, Candidate - self
+      tags:
+        - Sessions
+        - Interviewer role
+        - Candidate role
+      operationId: getSession
+      security:
+        - BearerAuth: []
+      parameters:
+        - $ref: "#/components/parameters/id"
+      responses:
+        200:
+          description: Session
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/Session"
+        401:
+          $ref: "#/components/responses/unauthorized"
+        default:
+          $ref: "#/components/responses/default"
+
+    put:
+      summary: Update session - required roles [interviewer]
+      tags:
+        - Sessions
+        - Interviewer role
+      operationId: updateSession
+      security:
+        - BearerAuth: []
+      parameters:
+        - $ref: "#/components/parameters/id"
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: "#/components/schemas/Session"
+      responses:
+        200:
+          description: Updated session
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/Session"
+        401:
+          $ref: "#/components/responses/unauthorized"
+        default:
+          $ref: "#/components/responses/default"
+
+    delete:
+      summary: Delete session - required roles [interviewer]
+      tags:
+        - Sessions
+        - Interviewer role
+      operationId: deleteSession
+      security:
+        - BearerAuth: []
+      parameters:
+        - $ref: "#/components/parameters/id"
+      responses:
+        200:
+          description: Deleted
+        401:
+          $ref: "#/components/responses/unauthorized"
+        default:
+          $ref: "#/components/responses/default"
+
+  /feedbacks:
+    get:
+      summary: Get all feedbacks - required roles [interviewer]
+      tags:
+        - Feedbacks
+        - Interviewer role
+      operationId: getFeedbacks
+      security:
+        - BearerAuth: []
+      responses:
+        200:
+          description: Feedbacks
+          content:
+            application/json:
+              schema:
+                type: array
+                items:
+                  $ref: "#/components/schemas/Feedback"
+        401:
+          $ref: "#/components/responses/unauthorized"
+        default:
+          $ref: "#/components/responses/default"
+
+    post:
+      summary: Create feedback - required roles [interviewer]
+      tags:
+        - Feedbacks
+        - Interviewer role
+      operationId: createFeedback
+      security:
+        - BearerAuth: []
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: "#/components/schemas/Feedback"
+      responses:
+        201:
+          description: Created feedback
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/Feedback"
+        401:
+          $ref: "#/components/responses/unauthorized"
+        default:
+          $ref: "#/components/responses/default"
+
+  /feedbacks/{id}:
+    get:
+      summary: Get feedback - required roles [interviewer, candidate]
+      description: Interviewer - all, Candidate - self
+      tags:
+        - Feedbacks
+        - Interviewer role
+        - Candidate role
+      operationId: getFeedback
+      security:
+        - BearerAuth: []
+      parameters:
+        - $ref: "#/components/parameters/id"
+      responses:
+        200:
+          description: Feedback
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/Feedback"
+        401:
+          $ref: "#/components/responses/unauthorized"
+        default:
+          $ref: "#/components/responses/default"
+
+    put:
+      summary: Update feedback - required roles [interviewer]
+      tags:
+        - Feedbacks
+        - Interviewer role
+      operationId: updateFeedback
+      security:
+        - BearerAuth: []
+      parameters:
+        - $ref: "#/components/parameters/id"
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: "#/components/schemas/Feedback"
+      responses:
+        200:
+          description: Updated feedback
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/Feedback"
+        401:
+          $ref: "#/components/responses/unauthorized"
+        default:
+          $ref: "#/components/responses/default"
+
+    delete:
+      summary: Delete feedback - required roles [interviewer]
+      tags:
+        - Feedbacks
+        - Interviewer role
+      operationId: deleteFeedback
+      security:
+        - BearerAuth: []
+      parameters:
+        - $ref: "#/components/parameters/id"
+      responses:
+        200:
+          description: Deleted
+        401:
+          $ref: "#/components/responses/unauthorized"
+        default:
+          $ref: "#/components/responses/default"
+
+  /feedbacks/{id}/skills:
+    get:
+      summary: Get feedback skills - required roles [interviewer, candidate]
+      description: Interviewer - all, Candidate - self
+      tags:
+        - Feedbacks
+        - Skills
+        - Interviewer role
+        - Candidate role
+      operationId: getFeedbackSkills
+      security:
+        - BearerAuth: []
+      parameters:
+        - $ref: "#/components/parameters/id"
+      responses:
+        200:
+          description: Skills
+          content:
+            application/json:
+              schema:
+                type: array
+                items:
+                  $ref: "#/components/schemas/Skill"
+        401:
+          $ref: "#/components/responses/unauthorized"
+        default:
+          $ref: "#/components/responses/default"
+
+components:
+  schemas:
+    LoginRequest:
+      type: object
+      properties:
+        username:
+          type: string
+          example: walter
+        password:
+          type: string
+          format: password
+          example: 12345Walter
+
+    Interviewer:
+      type: object
+      properties:
+        id:
+          type: integer
+          format: int64
+          readOnly: true
+        username:
+          type: string
+          example: walter
+        password:
+          type: string
+          format: password
+          example: 12345Walter
+          writeOnly: true
+
+    Candidate:
+      type: object
+      properties:
+        id:
+          type: integer
+          format: int64
+          readOnly: true
+        username:
+          type: string
+          example: jesse
+        password:
+          type: string
+          format: password
+          example: 12345Jesse
+          writeOnly: true
+
+    Slot:
+      type: object
+      properties:
+        id:
+          type: integer
+          format: int64
+          readOnly: true
+        begin:
+          type: string
+          format: date-time
+          example: "2026-04-17T12:00:00Z"
+        end:
+          type: string
+          format: date-time
+          example: "2026-04-17T13:00:00Z"
+
+    Task:
+      type: object
+      properties:
+        id:
+          type: integer
+          format: int64
+          readOnly: true
+        difficulty:
+          enum: [junior, middle, senior]
+          example: junior
+        subject:
+          type: string
+          example: Tree structures
+        statement:
+          type: string
+          example: Write BFS program
+
+    Session:
+      type: object
+      properties:
+        id:
+          type: integer
+          format: int64
+          readOnly: true
+        candidate:
+          type: integer
+          format: int64
+          description: Candidate id
+          example: 42
+        slot:
+          type: integer
+          format: int64
+          description: Slot id
+          example: 42
+        tasks:
+          type: array
+          items:
+            type: integer
+            format: int64
+          description: Tasks ids
+          example: [1, 2, 3]
+
+    Skill:
+      type: object
+      properties:
+        id:
+          type: integer
+          format: int64
+          readOnly: true
+        type:
+          type: string
+          enum: [soft, hard]
+          example: soft
+        name:
+          type: string
+          example: "Problem solving"
+
+    Feedback:
+      type: object
+      properties:
+        id:
+          type: integer
+          format: int64
+          readOnly: true
+        session:
+          type: integer
+          format: int64
+          description: Session id
+          example: 42
+        skills:
+          type: array
+          items:
+            type: integer
+            format: int64
+          description: Skills ids
+          example: [1, 2, 3]
+        recommendation:
+          type: string
+          enum: [hire, no_hire]
+          example: hire
+        comment:
+          type: string
+          example: "Some good staff"
+
+    ApiStatusResponse:
+      type: object
+      properties:
+        code:
+          type: integer
+        status:
+          type: string
+        message:
+          type: string
+
+  parameters:
+    id:
+      name: id
+      in: path
+      required: true
+      description: Identifier
+      schema:
+        type: integer
+        example: 42
+
+  responses:
+    auth:
+      description: Auth response with token
+      content:
+        application/json:
+          schema:
+            type: string
+            example: token
+
+    unauthorized:
+      description: Token is wrong or expired
+
+    default:
+      description: Default response
+      content:
+        application/json:
+          schema:
+            $ref: "#/components/schemas/ApiStatusResponse"
+
+  securitySchemes:
+    BearerAuth:
+      type: http
+      scheme: bearer
+      bearerFormat: JWT

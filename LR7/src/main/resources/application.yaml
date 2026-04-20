@@ -1,0 +1,12 @@
+spring:
+  application:
+    name: interview
+  config:
+    import: file:.env[.properties]
+  datasource:
+    url: jdbc:postgresql://localhost:5432/${DB}
+    username: ${DB_USERNAME}
+    password: ${DB_PASSWORD}
+  jpa:
+    hibernate:
+      ddl-auto: update

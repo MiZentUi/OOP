@@ -1,0 +1,207 @@
+{
+  "version": "1.0.0",
+  "darkMode": true,
+  "gridEnabling": false,
+  "detailLevel": "All",
+  "tablePositions": [
+    {
+      "name": "candidates",
+      "schemaName": "public",
+      "x": 44.023711429113746,
+      "y": -50.44623728677175
+    },
+    {
+      "name": "interviewers",
+      "schemaName": "public",
+      "x": 12,
+      "y": 154
+    },
+    {
+      "name": "slots",
+      "schemaName": "public",
+      "x": 454.4453125,
+      "y": 53
+    },
+    {
+      "name": "sessions",
+      "schemaName": "public",
+      "x": 1016.2996933347944,
+      "y": -141.71381485974584
+    },
+    {
+      "name": "subjects",
+      "schemaName": "public",
+      "x": 12,
+      "y": 296
+    },
+    {
+      "name": "tasks",
+      "schemaName": "public",
+      "x": 454.4453125,
+      "y": 259
+    },
+    {
+      "name": "session_tasks",
+      "schemaName": "public",
+      "x": 1529.61572265625,
+      "y": 218
+    },
+    {
+      "name": "skills",
+      "schemaName": "public",
+      "x": 12,
+      "y": 438
+    },
+    {
+      "name": "feedback",
+      "schemaName": "public",
+      "x": 1608.0411384010185,
+      "y": -198.5867644998408
+    },
+    {
+      "name": "feedback_skills",
+      "schemaName": "public",
+      "x": 2074.96923828125,
+      "y": 12
+    }
+  ],
+  "tableGroupCollapseStates": [],
+  "stickyNoteLayouts": [],
+  "referencePaths": [
+    {
+      "firstFieldNames": [
+        "candidate_id"
+      ],
+      "firstTableName": "sessions",
+      "firstSchemaName": "public",
+      "firstRelation": "*",
+      "secondFieldNames": [
+        "id"
+      ],
+      "secondTableName": "candidates",
+      "secondSchemaName": "public",
+      "secondRelation": "1",
+      "checkPoints": []
+    },
+    {
+      "firstFieldNames": [
+        "slot_id"
+      ],
+      "firstTableName": "sessions",
+      "firstSchemaName": "public",
+      "firstRelation": "*",
+      "secondFieldNames": [
+        "id"
+      ],
+      "secondTableName": "slots",
+      "secondSchemaName": "public",
+      "secondRelation": "1",
+      "checkPoints": []
+    },
+    {
+      "firstFieldNames": [
+        "interviewer_id"
+      ],
+      "firstTableName": "slots",
+      "firstSchemaName": "public",
+      "firstRelation": "*",
+      "secondFieldNames": [
+        "id"
+      ],
+      "secondTableName": "interviewers",
+      "secondSchemaName": "public",
+      "secondRelation": "1",
+      "checkPoints": []
+    },
+    {
+      "firstFieldNames": [
+        "subject_id"
+      ],
+      "firstTableName": "tasks",
+      "firstSchemaName": "public",
+      "firstRelation": "*",
+      "secondFieldNames": [
+        "id"
+      ],
+      "secondTableName": "subjects",
+      "secondSchemaName": "public",
+      "secondRelation": "1",
+      "checkPoints": []
+    },
+    {
+      "firstFieldNames": [
+        "session_id"
+      ],
+      "firstTableName": "session_tasks",
+      "firstSchemaName": "public",
+      "firstRelation": "*",
+      "secondFieldNames": [
+        "id"
+      ],
+      "secondTableName": "sessions",
+      "secondSchemaName": "public",
+      "secondRelation": "1",
+      "checkPoints": []
+    },
+    {
+      "firstFieldNames": [
+        "task_id"
+      ],
+      "firstTableName": "session_tasks",
+      "firstSchemaName": "public",
+      "firstRelation": "*",
+      "secondFieldNames": [
+        "id"
+      ],
+      "secondTableName": "tasks",
+      "secondSchemaName": "public",
+      "secondRelation": "1",
+      "checkPoints": []
+    },
+    {
+      "firstFieldNames": [
+        "session_id"
+      ],
+      "firstTableName": "feedback",
+      "firstSchemaName": "public",
+      "firstRelation": "*",
+      "secondFieldNames": [
+        "id"
+      ],
+      "secondTableName": "sessions",
+      "secondSchemaName": "public",
+      "secondRelation": "1",
+      "checkPoints": []
+    },
+    {
+      "firstFieldNames": [
+        "feedback_id"
+      ],
+      "firstTableName": "feedback_skills",
+      "firstSchemaName": "public",
+      "firstRelation": "*",
+      "secondFieldNames": [
+        "id"
+      ],
+      "secondTableName": "feedback",
+      "secondSchemaName": "public",
+      "secondRelation": "1",
+      "checkPoints": []
+    },
+    {
+      "firstFieldNames": [
+        "skill_id"
+      ],
+      "firstTableName": "feedback_skills",
+      "firstSchemaName": "public",
+      "firstRelation": "*",
+      "secondFieldNames": [
+        "id"
+      ],
+      "secondTableName": "skills",
+      "secondSchemaName": "public",
+      "secondRelation": "1",
+      "checkPoints": []
+    }
+  ]
+}
