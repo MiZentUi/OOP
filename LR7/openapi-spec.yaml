@@ -12,7 +12,7 @@ tags:
   - name: Tasks
   - name: Sessions
   - name: Skills
-  - name: Feedbacks
+  - name: Feedback
   - name: Interviewer role
   - name: Candidate role
 
@@ -311,22 +311,22 @@ paths:
         default:
           $ref: "#/components/responses/default"
 
-  /candidates/{id}/feedbacks:
+  /candidates/{id}/feedback:
     get:
       summary: Get candidate sessions - required roles [candidate, interviewer]
       tags:
         - Candidates
-        - Feedbacks
+        - Feedback
         - Candidate role
         - Interviewer role
-      operationId: getCandidateFeedbacks
+      operationId: getCandidateFeedback
       security:
         - BearerAuth: []
       parameters:
         - $ref: "#/components/parameters/id"
       responses:
         200:
-          description: Feedbacks
+          description: Feedback
           content:
             application/json:
               schema:
@@ -745,18 +745,18 @@ paths:
         default:
           $ref: "#/components/responses/default"
 
-  /feedbacks:
+  /feedback:
     get:
-      summary: Get all feedbacks - required roles [interviewer]
+      summary: Get all feedback - required roles [interviewer]
       tags:
-        - Feedbacks
+        - Feedback
         - Interviewer role
-      operationId: getFeedbacks
+      operationId: getAllFeedback
       security:
         - BearerAuth: []
       responses:
         200:
-          description: Feedbacks
+          description: Feedback
           content:
             application/json:
               schema:
@@ -771,7 +771,7 @@ paths:
     post:
       summary: Create feedback - required roles [interviewer]
       tags:
-        - Feedbacks
+        - Feedback
         - Interviewer role
       operationId: createFeedback
       security:
@@ -794,12 +794,12 @@ paths:
         default:
           $ref: "#/components/responses/default"
 
-  /feedbacks/{id}:
+  /feedback/{id}:
     get:
       summary: Get feedback - required roles [interviewer, candidate]
       description: Interviewer - all, Candidate - self
       tags:
-        - Feedbacks
+        - Feedback
         - Interviewer role
         - Candidate role
       operationId: getFeedback
@@ -822,7 +822,7 @@ paths:
     put:
       summary: Update feedback - required roles [interviewer]
       tags:
-        - Feedbacks
+        - Feedback
         - Interviewer role
       operationId: updateFeedback
       security:
@@ -850,7 +850,7 @@ paths:
     delete:
       summary: Delete feedback - required roles [interviewer]
       tags:
-        - Feedbacks
+        - Feedback
         - Interviewer role
       operationId: deleteFeedback
       security:
@@ -865,12 +865,12 @@ paths:
         default:
           $ref: "#/components/responses/default"
 
-  /feedbacks/{id}/skills:
+  /feedback/{id}/skills:
     get:
       summary: Get feedback skills - required roles [interviewer, candidate]
       description: Interviewer - all, Candidate - self
       tags:
-        - Feedbacks
+        - Feedback
         - Skills
         - Interviewer role
         - Candidate role
@@ -962,7 +962,7 @@ components:
           format: int64
           readOnly: true
         difficulty:
-          enum: [junior, middle, senior]
+          enum: [ junior, middle, senior ]
           example: junior
         subject:
           type: string
@@ -994,7 +994,7 @@ components:
             type: integer
             format: int64
           description: Tasks ids
-          example: [1, 2, 3]
+          example: [ 1, 2, 3 ]
 
     Skill:
       type: object
@@ -1005,7 +1005,7 @@ components:
           readOnly: true
         type:
           type: string
-          enum: [soft, hard]
+          enum: [ soft, hard ]
           example: soft
         name:
           type: string
@@ -1029,10 +1029,10 @@ components:
             type: integer
             format: int64
           description: Skills ids
-          example: [1, 2, 3]
+          example: [ 1, 2, 3 ]
         recommendation:
           type: string
-          enum: [hire, no_hire]
+          enum: [ hire, no_hire ]
           example: hire
         comment:
           type: string
