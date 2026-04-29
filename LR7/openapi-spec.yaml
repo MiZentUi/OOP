@@ -81,12 +81,10 @@ paths:
 
   /interviewers/{id}:
     get:
-      summary: Get interviewer - required roles [interviewer, candidate]
-      description: Interviewer - all, Candidate - only his interviewers
+      summary: Get interviewer - required roles [interviewer]
       tags:
         - Interviewers
         - Interviewer role
-        - Candidate role
       operationId: getInterviewer
       security:
         - bearerAuth: []
@@ -145,32 +143,6 @@ paths:
       responses:
         204:
           description: Deleted
-        401:
-          $ref: "#/components/responses/unauthorized"
-        default:
-          $ref: "#/components/responses/default"
-
-  /interviewers/{id}/sessions:
-    get:
-      summary: Get interviewer sessions - required roles [interviewer]
-      tags:
-        - Interviewers
-        - Sessions
-        - Interviewer role
-      operationId: getInterviewerSessions
-      security:
-        - bearerAuth: []
-      parameters:
-        - $ref: "#/components/parameters/id"
-      responses:
-        200:
-          description: Sessions
-          content:
-            application/json:
-              schema:
-                type: array
-                items:
-                  $ref: "#/components/schemas/SessionResponse"
         401:
           $ref: "#/components/responses/unauthorized"
         default:
@@ -261,6 +233,10 @@ paths:
       responses:
         200:
           description: Updated candidate
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/UserResponse"
         401:
           $ref: "#/components/responses/unauthorized"
         default:
@@ -279,61 +255,6 @@ paths:
       responses:
         204:
           description: Deleted
-        401:
-          $ref: "#/components/responses/unauthorized"
-        default:
-          $ref: "#/components/responses/default"
-
-  /candidates/{id}/sessions:
-    get:
-      summary: Get candidate sessions - required roles [candidate, interviewer]
-      description: Candidate - self, Interviewer - all
-      tags:
-        - Candidates
-        - Sessions
-        - Candidate role
-        - Interviewer role
-      operationId: getCandidateSessions
-      security:
-        - bearerAuth: []
-      parameters:
-        - $ref: "#/components/parameters/id"
-      responses:
-        200:
-          description: Sessions
-          content:
-            application/json:
-              schema:
-                type: array
-                items:
-                  $ref: "#/components/schemas/SessionResponse"
-        401:
-          $ref: "#/components/responses/unauthorized"
-        default:
-          $ref: "#/components/responses/default"
-
-  /candidates/{id}/feedback:
-    get:
-      summary: Get candidate sessions - required roles [candidate, interviewer]
-      tags:
-        - Candidates
-        - Feedback
-        - Candidate role
-        - Interviewer role
-      operationId: getCandidateFeedback
-      security:
-        - bearerAuth: []
-      parameters:
-        - $ref: "#/components/parameters/id"
-      responses:
-        200:
-          description: Feedback
-          content:
-            application/json:
-              schema:
-                type: array
-                items:
-                  $ref: "#/components/schemas/FeedbackResponse"
         401:
           $ref: "#/components/responses/unauthorized"
         default:
@@ -426,12 +347,6 @@ paths:
         - bearerAuth: []
       parameters:
         - $ref: "#/components/parameters/id"
-      requestBody:
-        required: true
-        content:
-          application/json:
-            schema:
-              $ref: "#/components/schemas/SlotRequest"
       responses:
         204:
           description: Deleted
@@ -866,34 +781,6 @@ paths:
         default:
           $ref: "#/components/responses/default"
 
-  /feedback/{id}/skills:
-    get:
-      summary: Get feedback skills - required roles [interviewer, candidate]
-      description: Interviewer - all, Candidate - self
-      tags:
-        - Feedback
-        - Skills
-        - Interviewer role
-        - Candidate role
-      operationId: getFeedbackSkills
-      security:
-        - bearerAuth: []
-      parameters:
-        - $ref: "#/components/parameters/id"
-      responses:
-        200:
-          description: Skills
-          content:
-            application/json:
-              schema:
-                type: array
-                items:
-                  $ref: "#/components/schemas/SkillResponse"
-        401:
-          $ref: "#/components/responses/unauthorized"
-        default:
-          $ref: "#/components/responses/default"
-
 components:
   schemas:
     LoginRequest:
@@ -1024,10 +911,8 @@ components:
         tasks:
           type: array
           items:
-            type: integer
-            format: int64
-          description: Tasks ids
-          example: [ 1, 2, 3 ]
+            $ref: "#/components/schemas/TaskResponse"
+          description: Tasks
 
     SkillRequest:
       type: object
@@ -1061,7 +946,6 @@ components:
         id:
           type: integer
           format: int64
-          readOnly: true
         session:
           type: integer
           format: int64
@@ -1088,12 +972,9 @@ components:
         id:
           type: integer
           format: int64
-          readOnly: true
         session:
-          type: integer
-          format: int64
-          description: Session id
-          example: 42
+          $ref: "#/components/schemas/SessionResponse"
+          description: Session
         skills:
           type: array
           items:

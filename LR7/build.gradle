@@ -3,6 +3,7 @@ plugins {
 	id 'org.springframework.boot' version '4.1.0-M4'
 	id 'io.spring.dependency-management' version '1.1.7'
 	id 'org.openapi.generator' version '7.21.0'
+	id 'jacoco'
 }
 
 group = 'com.interview'
@@ -21,9 +22,14 @@ repositories {
 dependencies {
 	implementation 'org.springframework.boot:spring-boot-starter-webmvc'
 	implementation 'org.springframework.boot:spring-boot-starter-data-jpa'
+	implementation 'org.springframework.boot:spring-boot-starter-security'
 	implementation 'org.springframework.boot:spring-boot-starter-validation'
 	implementation 'org.springframework.boot:spring-boot-liquibase'
 	implementation 'org.springdoc:springdoc-openapi-starter-webmvc-ui:3.0.2'
+
+	implementation 'io.jsonwebtoken:jjwt-api:0.13.0'
+	implementation 'io.jsonwebtoken:jjwt-impl:0.13.0'
+	implementation 'io.jsonwebtoken:jjwt-jackson:0.13.0'
 	
 	implementation 'org.openapitools:jackson-databind-nullable:0.2.10'
 	implementation 'org.postgresql:postgresql:42.7.10'
@@ -31,7 +37,11 @@ dependencies {
 	compileOnly 'org.projectlombok:lombok'
 	annotationProcessor 'org.projectlombok:lombok'
 
+	implementation 'org.mapstruct:mapstruct:1.6.3'
+    annotationProcessor 'org.mapstruct:mapstruct-processor:1.6.3'
+
 	testImplementation 'org.springframework.boot:spring-boot-starter-webmvc-test'
+	testImplementation 'org.springframework.security:spring-security-test'
 	testImplementation 'org.junit.jupiter:junit-jupiter:6.1.0-M1'
 	testCompileOnly 'org.projectlombok:lombok'
 	testRuntimeOnly 'org.junit.platform:junit-platform-launcher'
@@ -45,7 +55,7 @@ tasks.named('test') {
 sourceSets {
     main {
         java {
-            srcDirs += "$buildDir/generated"
+            srcDirs += "$buildDir/generated/src/main/java"
         }
     }
 }
@@ -55,9 +65,13 @@ tasks.compileJava {
 }
 
 openApiGenerate {
-	generatorName.set('spring')
-	inputSpec.set('openapi-spec.yaml')
-	outputDir.set("$buildDir/generated")
+	generatorName = "spring"
+	inputSpec = "openapi-spec.yaml"
+	outputDir = "$buildDir/generated"
+	ignoreFileOverride = "$projectDir/.openapi-generator-ignore"
+	importMappings = [
+        "Nullable": "org.jspecify.annotations.Nullable"
+    ]
 	configOptions = [
 		library                             : "spring-boot",
 		invokerPackage                      : "com.interview",
@@ -65,8 +79,21 @@ openApiGenerate {
         modelPackage                        : "com.interview.model",
         configPackage                       : "com.interview.configuration",
         basePackage                         : "com.interview",
-        interfaceOnly                       : "true",
-        additionalModelTypeAnnotations      : "@lombok.Builder(toBuilder = true)\n@lombok.RequiredArgsConstructor\n@lombok.AllArgsConstructor\n@com.fasterxml.jackson.annotation.JsonIgnoreProperties(ignoreUnknown=true)",
+        interfaceOnly                       : "false",
+		openApiNullable						: "true",
+        additionalModelTypeAnnotations      : "@lombok.Getter\n@lombok.Setter\n@lombok.Builder(toBuilder = true)\n@lombok.RequiredArgsConstructor\n@lombok.AllArgsConstructor\n@com.fasterxml.jackson.annotation.JsonIgnoreProperties(ignoreUnknown=true)",
         useTags                             : "true"
     ]
+}
+
+test {
+    finalizedBy jacocoTestReport // report is always generated after tests run
+}
+
+jacocoTestReport {
+    dependsOn test // tests are required to run before generating the report
+}
+
+jacoco {
+    toolVersion = "0.8.14"
 }

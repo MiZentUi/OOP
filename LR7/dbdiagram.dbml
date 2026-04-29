@@ -1,11 +1,8 @@
-Table candidates {
+Table users {
   id integer [primary key]
-  name varchar
-}
-
-Table interviewers {
-  id integer [primary key]
-  name varchar
+  username varchar
+  password varchar
+  role enum('INTERVIWER', 'CANDIDATE')
 }
 
 Table slots {
@@ -76,10 +73,10 @@ Table feedback_skills {
   }
 }
 
-Ref: sessions.candidate_id > candidates.id
+Ref: sessions.candidate_id > users.id
 Ref: sessions.slot_id > slots.id
 
-Ref: slots.interviewer_id > interviewers.id
+Ref: slots.interviewer_id > users.id
 
 Ref: tasks.subject_id > subjects.id
 

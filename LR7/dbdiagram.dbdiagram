@@ -5,64 +5,58 @@
   "detailLevel": "All",
   "tablePositions": [
     {
-      "name": "candidates",
+      "name": "users",
       "schemaName": "public",
-      "x": 106.69861562442486,
-      "y": -263.7705007793797
-    },
-    {
-      "name": "interviewers",
-      "schemaName": "public",
-      "x": 106.69861562442486,
-      "y": -88.61412864477795
+      "x": 12,
+      "y": 12
     },
     {
       "name": "slots",
       "schemaName": "public",
-      "x": 372.89928237896777,
-      "y": -120.61412864477795
+      "x": 522.60009765625,
+      "y": 12
     },
     {
       "name": "sessions",
       "schemaName": "public",
-      "x": 741.6965833350117,
-      "y": -295.7705007793797
+      "x": 1126.0556640625,
+      "y": 12
     },
     {
       "name": "subjects",
       "schemaName": "public",
-      "x": 106.69861562442486,
-      "y": 156.84362786539873
+      "x": 12,
+      "y": 218
     },
     {
       "name": "tasks",
       "schemaName": "public",
-      "x": 372.89928237896777,
-      "y": 93.27742265725715
+      "x": 522.60009765625,
+      "y": 219
     },
     {
       "name": "session_tasks",
       "schemaName": "public",
-      "x": 810.6526316144079,
-      "y": -77.76888115816216
+      "x": 1637.7705078125,
+      "y": 218
     },
     {
       "name": "skills",
       "schemaName": "public",
-      "x": 814.3077157069304,
-      "y": 124.84362786539873
+      "x": 12,
+      "y": 360
     },
     {
       "name": "feedback",
       "schemaName": "public",
-      "x": 1239.4205576844797,
-      "y": -240.05425734706245
+      "x": 1637.7705078125,
+      "y": 12
     },
     {
       "name": "feedback_skills",
       "schemaName": "public",
-      "x": 1239.4205576844797,
-      "y": 93.27742265725715
+      "x": 2203.1240234375,
+      "y": 12
     }
   ],
   "tableGroupCollapseStates": [],
@@ -78,7 +72,7 @@
       "secondFieldNames": [
         "id"
       ],
-      "secondTableName": "candidates",
+      "secondTableName": "users",
       "secondSchemaName": "public",
       "secondRelation": "1",
       "checkPoints": []
@@ -108,7 +102,7 @@
       "secondFieldNames": [
         "id"
       ],
-      "secondTableName": "interviewers",
+      "secondTableName": "users",
       "secondSchemaName": "public",
       "secondRelation": "1",
       "checkPoints": []
