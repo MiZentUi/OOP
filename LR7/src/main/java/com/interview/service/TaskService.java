@@ -39,7 +39,7 @@ public class TaskService {
     }
 
     public TaskResponse update(Long id, TaskRequest taskRequest) {
-        if (repository.existsById(id)) {
+        if (!repository.existsById(id)) {
             throw new EntityNotFoundException("Task", id);
         }
         var task = mapper.fromTaskRequest(taskRequest);
@@ -54,7 +54,7 @@ public class TaskService {
     }
 
     public void delete(Long id) {
-        if (repository.existsById(id)) {
+        if (!repository.existsById(id)) {
             throw new EntityNotFoundException("Task", id);
         }
         repository.deleteById(id);

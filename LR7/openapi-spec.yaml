@@ -899,15 +899,11 @@ components:
           type: integer
           format: int64
         candidate:
-          type: integer
-          format: int64
-          description: Candidate id
-          example: 42
+          $ref: "#/components/schemas/UserResponse"
+          description: Candidate
         slot:
-          type: integer
-          format: int64
-          description: Slot id
-          example: 42
+          $ref: "#/components/schemas/SlotResponse"
+          description: Slot
         tasks:
           type: array
           items:
@@ -943,9 +939,6 @@ components:
     FeedbackRequest:
       type: object
       properties:
-        id:
-          type: integer
-          format: int64
         session:
           type: integer
           format: int64
@@ -978,10 +971,8 @@ components:
         skills:
           type: array
           items:
-            type: integer
-            format: int64
-          description: Skills ids
-          example: [ 1, 2, 3 ]
+            $ref: "#/components/schemas/SkillResponse"
+          description: Skills
         recommendation:
           type: string
           enum: [ hire, no_hire ]

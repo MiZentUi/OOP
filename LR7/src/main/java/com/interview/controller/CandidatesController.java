@@ -4,7 +4,7 @@ import java.util.List;
 
 import org.jspecify.annotations.Nullable;
 import org.springframework.http.ResponseEntity;
-import org.springframework.stereotype.Component;
+import org.springframework.stereotype.Controller;
 import org.springframework.validation.annotation.Validated;
 
 import com.interview.api.CandidatesApi;
@@ -15,7 +15,7 @@ import com.interview.service.CandidateService;
 import jakarta.validation.Valid;
 import lombok.RequiredArgsConstructor;
 
-@Component
+@Controller
 @RequiredArgsConstructor
 @Validated
 public class CandidatesController implements CandidatesApi {

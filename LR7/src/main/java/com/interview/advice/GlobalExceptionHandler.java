@@ -6,6 +6,7 @@ import org.springframework.web.bind.annotation.ExceptionHandler;
 import org.springframework.web.bind.annotation.RestControllerAdvice;
 
 import com.interview.exception.UserException;
+import com.interview.exception.AccessDeniedException;
 import com.interview.exception.EntityNotFoundException;
 import com.interview.model.ApiStatusResponse;
 
@@ -25,11 +26,17 @@ public class GlobalExceptionHandler {
                 .status(status.name()).message(exception.getMessage()).build(), status);
     }
 
-    // @ExceptionHandler(Exception.class)
-    // public ResponseEntity<ApiStatusResponse> handleException(Exception exception)
-    // {
-    // var status = HttpStatus.INTERNAL_SERVER_ERROR;
-    // return new ResponseEntity<>(ApiStatusResponse.builder().code(status.value())
-    // .status(status.name()).message(exception.getMessage()).build(), status);
-    // }
+    @ExceptionHandler(AccessDeniedException.class)
+    public ResponseEntity<ApiStatusResponse> handleAccess(Exception exception) {
+        var status = HttpStatus.FORBIDDEN;
+        return new ResponseEntity<>(ApiStatusResponse.builder().code(status.value())
+                .status(status.name()).message(exception.getMessage()).build(), status);
+    }
+
+    @ExceptionHandler(Exception.class)
+    public ResponseEntity<ApiStatusResponse> handleException(Exception exception) {
+        var status = HttpStatus.INTERNAL_SERVER_ERROR;
+        return new ResponseEntity<>(ApiStatusResponse.builder().code(status.value())
+                .status(status.name()).message(exception.getMessage()).build(), status);
+    }
 }

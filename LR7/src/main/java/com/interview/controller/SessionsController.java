@@ -47,6 +47,6 @@ public class SessionsController implements SessionsApi {
 
     @Override
     public ResponseEntity<SessionResponse> updateSession(Long id, @Valid SessionRequest sessionRequest) {
-        return ResponseEntity.ok(null);
+        return ResponseEntity.ok(service.update(id, sessionRequest));
     }
 }

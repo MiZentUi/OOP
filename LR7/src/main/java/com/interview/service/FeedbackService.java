@@ -78,6 +78,7 @@ public class FeedbackService {
 
         var feedback = mapper.fromFeedbackRequest(feedbackRequest);
 
+        feedback.setId(id);
         feedback.setSession(session);
         feedback.setSkills(skills);
 

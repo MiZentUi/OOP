@@ -51,7 +51,7 @@ public class SecurityConfig {
                         .permitAll()
                         .requestMatchers("/login", "/login/**").permitAll()
                         .requestMatchers(HttpMethod.POST, "/interviewers", "/candidates").permitAll()
-                        .requestMatchers("/interviewers/**", "/slots/**", "/tasks/**", "/session/**",
+                        .requestMatchers("/interviewers/**", "/slots/**", "/tasks/**", "/sessions/**",
                                 "/skills/**",
                                 "/feedback/**")
                         .hasRole("INTERVIEWER")
