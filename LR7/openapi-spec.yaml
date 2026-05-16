@@ -846,7 +846,7 @@ components:
       type: object
       properties:
         difficulty:
-          enum: [ junior, middle, senior ]
+          enum: [junior, middle, senior]
           example: junior
         subject:
           type: string
@@ -862,7 +862,7 @@ components:
           type: integer
           format: int64
         difficulty:
-          enum: [ junior, middle, senior ]
+          enum: [junior, middle, senior]
           example: junior
         subject:
           type: string
@@ -890,7 +890,7 @@ components:
             type: integer
             format: int64
           description: Tasks ids
-          example: [ 1, 2, 3 ]
+          example: [1, 2, 3]
 
     SessionResponse:
       type: object
@@ -915,7 +915,7 @@ components:
       properties:
         type:
           type: string
-          enum: [ soft, hard ]
+          enum: [soft, hard]
           example: soft
         name:
           type: string
@@ -930,7 +930,7 @@ components:
           readOnly: true
         type:
           type: string
-          enum: [ soft, hard ]
+          enum: [soft, hard]
           example: soft
         name:
           type: string
@@ -950,10 +950,10 @@ components:
             type: integer
             format: int64
           description: Skills ids
-          example: [ 1, 2, 3 ]
+          example: [1, 2, 3]
         recommendation:
           type: string
-          enum: [ hire, no_hire ]
+          enum: [hire, no_hire]
           example: hire
         comment:
           type: string
@@ -975,7 +975,7 @@ components:
           description: Skills
         recommendation:
           type: string
-          enum: [ hire, no_hire ]
+          enum: [hire, no_hire]
           example: hire
         comment:
           type: string
